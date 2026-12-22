@@ -32,7 +32,7 @@ public partial class MainWindow
         void Pluck(int midi, int? generation = null)
         {
             var detector = new PitchProcessor(48000, 2048);
-            detector.Reset(generation ?? epoch, true, 0);
+            detector.Reset(generation ?? epoch, true, 0, run.Midi);
             for (int i = 0; i < 12000; i++)
             {
                 double t = i / 48000d;
@@ -121,6 +121,29 @@ public partial class MainWindow
             Review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Check(run.Count == 2 && run.Midi == 28, "Review missed");
             Pluck(28);
+            Picker.SelectedItem = "Octave landmarks";
+            Check(lesson.Title == "Octave landmarks", "Octave landmarks selected");
+            foreach (int midi in new[] { 28, 40, 33, 45 }) Pluck(midi);
+            var detector = new PitchProcessor(44100, 2048, Math.Pow(10, -36 / 20d));
+            int active = epoch;
+            detector.Reset(active, true, 0, run.Midi);
+            for (int i = 0; i < 44100 * .7; i++)
+            {
+                double t = i / 44100d;
+                if (active != epoch)
+                {
+                    active = epoch;
+                    detector.Reset(active, true, t * 1000, run.Midi);
+                }
+                // The second attack first sounds like Re2, then settles at Re3 +8 cents.
+                double pitch = t < .52 ? 38 : 50.08;
+                double level = t < .06 || t is >= .37 and < .45 ? 0 : t < .37 ? .25 : t < .52 ? .32 : .26;
+                var x = (float)(level * Math.Sin(Math.Tau * 440 * Math.Pow(2, (pitch - 69) / 12) * t));
+                var reading = detector.Push(x, t * 1000);
+                if (reading != null && (reading.Stable || i % 1024 == 127)) Receive(reading);
+            }
+            Check(run.Take.Index == 6 && run.Take.Attempts == 6 && run.Take.Misses.Count == 0 &&
+                run.Midi == 43 && Note.Text == "Sol2", "Re3 +8 cents advances to Sol2 once without a false Re2 miss");
             nav["Modes"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Picker.SelectedItem = "Dorian";
             Keys.SelectedIndex = 2;

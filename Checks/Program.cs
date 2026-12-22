@@ -169,6 +169,7 @@ internal static class Program
         q.Write([3, 4], 2, 1000);
         for (int i = 2; i <= 4; i++) Assert(q.TryRead(out float x, out double stamp) && x == i && stamp == i - 1, "Wraparound");
 
+        Scoring.Check(Assert);
         var random = new Random(57);
         List<double> delays = [];
         foreach (int rate in new[] { 44100, 48000 })
@@ -176,6 +177,7 @@ internal static class Program
                 foreach (int shape in new[] { 0, 1, 2 })
                 {
                     var detector = new PitchProcessor(rate, 2048, Math.Pow(10, -36 / 20d));
+                    detector.Reset(0, true, 0, midi);
                     var found = new List<DetectionEvent>();
                     int onset = rate / 10 + shape * 61;
                     for (int i = 0; i < rate * .32; i++)
@@ -187,7 +189,7 @@ internal static class Program
                         if (shape == 2) value = value * Math.Exp(-5 * t) + .008 * (random.NextDouble() - .5);
                         var e = detector.Push(i < onset ? 0 : (float)value, i * 1000d / rate);
                         if (e is { Stable: true }) found.Add(e);
-                        if (i == rate / 4) detector.Reset(1, true, 250);
+                        if (i == rate / 4) detector.Reset(1, true, 250, midi);
                     }
                     Assert(found.Count == 1 && found[0].Frame?.Midi == midi,
                         $"{midi} at {rate}, shape {shape}, heard {string.Join(',', found.Select(e => e.Frame?.Midi))}");

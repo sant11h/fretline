@@ -239,12 +239,12 @@ public sealed class AudioEngine : IDisposable
                     var current = Volatile.Read(ref control);
                     if (current.Generation != appliedGeneration)
                     {
-                        processor!.Reset(current.Generation, current.ResetBuffer, NativeClock.NowMs);
+                        processor!.Reset(current.Generation, current.ResetBuffer, NativeClock.NowMs, current.TargetMidi);
                         appliedGeneration = current.Generation;
                     }
                     if (ring.DroppedPackets != lastDropped)
                     {
-                        lastDropped = ring.DroppedPackets; processor!.Reset(current.Generation, true, NativeClock.NowMs);
+                        lastDropped = ring.DroppedPackets; processor!.Reset(current.Generation, true, NativeClock.NowMs, current.TargetMidi);
                         Error?.Invoke("Audio processing dropped a packet. Increase the buffer size before comparing timings.");
                     }
                     var detected = processor!.Push(sample, timestamp);

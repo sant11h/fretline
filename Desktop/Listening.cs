@@ -12,7 +12,8 @@ public partial class MainWindow
     Practice? referenceRun;
     void Arm()
     {
-        engine.Control(new(++epoch, true, playing, true));
+        int? target = !playing && !modal && !run.Finished && (!lesson.Ear || run.Heard) ? run.Midi : null;
+        engine.Control(new(++epoch, true, playing, true, target));
     }
 
     void Ready()

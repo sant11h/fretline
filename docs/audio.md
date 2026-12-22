@@ -12,9 +12,11 @@ A native C++ or Rust implementation could avoid managed garbage collection in DS
 
 1. The input callback copies one selected channel and timestamps to a bounded single-writer queue. Reference samples are precomputed. No pitch analysis, disk writes or UI rendering run in the callback.
 2. A dedicated worker looks for a volume rise every 128 samples. It preserves the first onset through secondary peaks within 35 ms. The sensitivity control starts at −36 dBFS.
-3. FFT-based McLeod pitch analysis uses 2,048 samples at 44.1 or 48 kHz. Higher rates increase the window. Two consecutive estimates must agree on a MIDI note, with at least 0.9 clarity and at most 45 cents deviation. A stable pitch requires a qualifying attack to score. The tuner can still show quiet pitches.
+3. FFT-based McLeod pitch analysis uses 2,048 samples at 44.1 or 48 kHz. Higher rates increase the window. Two consecutive estimates must agree on a MIDI note, with at least 0.9 clarity and at most 45 cents deviation. The tuner can still show quiet pitches. For a qualifying attack, the correct pitch can score as soon as it is confirmed. A mismatch must persist for at least 20 ms and reach 110 ms from the attack before the lesson counts a miss. This lets the first few cycles settle without spending the attempt on a transient octave.
 4. Stable attempts go directly to the WPF dispatcher. Meter-only updates are throttled to about 30 per second. Changing prompts invalidates stale detections. The envelope latch survives pitch resets. References suppress scoring through the generated audio duration plus 230 ms for output and decay. Use headphones to reduce spill.
 5. ASIO defaults to the current driver buffer. A requested buffer change can affect other software. Fretline attempts to restore the previous setting on normal close, but forced termination can bypass cleanup. Try 64 frames on MiniFuse and increase it for dropouts. Windows capture uses the available shared device period.
+
+An 18 ms quiet gap rearms detection even when the previous loud note's envelope is still decaying. When a string change produces no clear rise in volume, the lesson also checks for a break in reliable pitch of at least 12 ms followed by a different note matching the target. The new pitch must hold for 35 ms within a 120 ms window and meet the configured threshold. This recovery path runs only for an active target. A note held across prompts cannot advance a repeated target on its own.
 
 ## ASIO monitoring
 
