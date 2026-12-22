@@ -1,0 +1,212 @@
+[
+  {
+    "name": "C# direct",
+    "medianUs": 22.6,
+    "p95Us": 29.6,
+    "p99Us": 45.8,
+    "checksum": 1100433.7343406205
+  },
+  {
+    "name": "Rust direct",
+    "medianUs": 20.1,
+    "p95Us": 25.7,
+    "p99Us": 38.7,
+    "checksum": 1100433.7343406205
+  },
+  {
+    "name": "C\u002B\u002B direct",
+    "medianUs": 19.6,
+    "p95Us": 25.5,
+    "p99Us": 39,
+    "checksum": 1100433.7343406205
+  },
+  {
+    "name": "C# FFT",
+    "medianUs": 60.5,
+    "p95Us": 81.2,
+    "p99Us": 125,
+    "checksum": 2370584.420571702
+  },
+  {
+    "name": "Production",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 37.205254130973415,
+    "p95Ms": 49.41043083900226,
+    "lowEms": 43.79761904761906,
+    "failures": {}
+  },
+  {
+    "name": "FFT 1024",
+    "recorded": false,
+    "right": 858,
+    "wrong": 0,
+    "miss": 222,
+    "falseAlarm": 2,
+    "meanMs": 24.416887180280035,
+    "p95Ms": 30.113378684807255,
+    "lowEms": null,
+    "failures": {
+      "sine": 57,
+      "pluck": 57,
+      "noisy": 57,
+      "weak fundamental": 51
+    }
+  },
+  {
+    "name": "FFT 2048",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 37.205254130973415,
+    "p95Ms": 49.41043083900227,
+    "lowEms": 43.79761904761906,
+    "failures": {}
+  },
+  {
+    "name": "FFT 4096",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 55.6492450606786,
+    "p95Ms": 90.58956916099773,
+    "lowEms": 83.68046107331823,
+    "failures": {}
+  },
+  {
+    "name": "Direct 2048",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 37.63740328693211,
+    "p95Ms": 49.1609977324263,
+    "lowEms": 43.686507936507944,
+    "failures": {}
+  },
+  {
+    "name": "YIN 4096",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 44.899568399890846,
+    "p95Ms": 71.70068027210884,
+    "lowEms": 64.87471655328797,
+    "failures": {}
+  },
+  {
+    "name": "Adaptive",
+    "recorded": false,
+    "right": 1080,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 33.29516762723606,
+    "p95Ms": 49.31972789115646,
+    "lowEms": 43.79761904761906,
+    "failures": {}
+  },
+  {
+    "name": "Production",
+    "recorded": true,
+    "right": 25,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 51.112018140589555,
+    "p95Ms": 60.74829931972789,
+    "lowEms": 44.78458049886622,
+    "failures": {}
+  },
+  {
+    "name": "FFT 1024",
+    "recorded": true,
+    "right": 21,
+    "wrong": 1,
+    "miss": 3,
+    "falseAlarm": 0,
+    "meanMs": 49.00010797969982,
+    "p95Ms": 92.67573696145125,
+    "lowEms": null,
+    "failures": {
+      "finger-28": 1,
+      "finger-29": 1,
+      "pick-28": 1,
+      "pick-29": 1
+    }
+  },
+  {
+    "name": "FFT 2048",
+    "recorded": true,
+    "right": 25,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 51.112018140589555,
+    "p95Ms": 60.74829931972789,
+    "lowEms": 44.78458049886621,
+    "failures": {}
+  },
+  {
+    "name": "FFT 4096",
+    "recorded": true,
+    "right": 25,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 88.61224489795921,
+    "p95Ms": 101.38321995464852,
+    "lowEms": 89.77324263038548,
+    "failures": {}
+  },
+  {
+    "name": "Direct 2048",
+    "recorded": true,
+    "right": 22,
+    "wrong": 3,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 49.402185116470825,
+    "p95Ms": 57.84580498866213,
+    "lowEms": 44.78458049886621,
+    "failures": {
+      "finger-36": 1,
+      "finger-37": 1,
+      "finger-39": 1
+    }
+  },
+  {
+    "name": "YIN 4096",
+    "recorded": true,
+    "right": 25,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 65.16009070294785,
+    "p95Ms": 78.16326530612245,
+    "lowEms": 68.00453514739229,
+    "failures": {}
+  },
+  {
+    "name": "Adaptive",
+    "recorded": true,
+    "right": 25,
+    "wrong": 0,
+    "miss": 0,
+    "falseAlarm": 0,
+    "meanMs": 51.112018140589555,
+    "p95Ms": 60.74829931972789,
+    "lowEms": 44.78458049886621,
+    "failures": {}
+  }
+]

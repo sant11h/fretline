@@ -1,0 +1,237 @@
+{
+  "size": 256,
+  "rate": 44100,
+  "gaps": 0,
+  "DroppedPackets": 0,
+  "correct": 25,
+  "attempts": 25,
+  "meanMs": 68.5469387755102,
+  "wallMeanMs": 68.17675600010902,
+  "rows": [
+    {
+      "file": "finger-28",
+      "midi": 28,
+      "heard": 28,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 54.35374149659864,
+      "wallMs": 52.81599999964237
+    },
+    {
+      "file": "finger-29",
+      "midi": 29,
+      "heard": 29,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 69.41043083900227,
+      "wallMs": 65.31270000059158
+    },
+    {
+      "file": "finger-30",
+      "midi": 30,
+      "heard": 30,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 69.9546485260771,
+      "wallMs": 70.54769999999553
+    },
+    {
+      "file": "finger-31",
+      "midi": 31,
+      "heard": 31,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 67.59637188208617,
+      "wallMs": 69.10830000042915
+    },
+    {
+      "file": "finger-32",
+      "midi": 32,
+      "heard": 32,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 65.23809523809524,
+      "wallMs": 65.35410000011325
+    },
+    {
+      "file": "finger-33",
+      "midi": 33,
+      "heard": 33,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 65.78231292517007,
+      "wallMs": 64.45649999938905
+    },
+    {
+      "file": "finger-34",
+      "midi": 34,
+      "heard": 34,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 75.03401360544218,
+      "wallMs": 76.89550000056624
+    },
+    {
+      "file": "finger-35",
+      "midi": 35,
+      "heard": 35,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 75.578231292517,
+      "wallMs": 76.26610000059009
+    },
+    {
+      "file": "finger-36",
+      "midi": 36,
+      "heard": 36,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 79.02494331065759,
+      "wallMs": 76.55650000087917
+    },
+    {
+      "file": "finger-37",
+      "midi": 37,
+      "heard": 37,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 76.66666666666667,
+      "wallMs": 75.7477000001818
+    },
+    {
+      "file": "finger-38",
+      "midi": 38,
+      "heard": 38,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 65.60090702947846,
+      "wallMs": 65.1292000003159
+    },
+    {
+      "file": "finger-39",
+      "midi": 39,
+      "heard": 39,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 86.4625850340136,
+      "wallMs": 82.45809999946505
+    },
+    {
+      "file": "pick-28",
+      "midi": 28,
+      "heard": 28,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 72.49433106575964,
+      "wallMs": 70.78500000014901
+    },
+    {
+      "file": "pick-29",
+      "midi": 29,
+      "heard": 29,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 67.23356009070295,
+      "wallMs": 70.2428999999538
+    },
+    {
+      "file": "pick-30",
+      "midi": 30,
+      "heard": 30,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 67.77777777777777,
+      "wallMs": 70.00040000025183
+    },
+    {
+      "file": "pick-31",
+      "midi": 31,
+      "heard": 31,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 65.41950113378685,
+      "wallMs": 64.8277000002563
+    },
+    {
+      "file": "pick-32",
+      "midi": 32,
+      "heard": 32,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 63.06122448979592,
+      "wallMs": 64.68219999969006
+    },
+    {
+      "file": "pick-33",
+      "midi": 33,
+      "heard": 33,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 69.41043083900227,
+      "wallMs": 70.70010000001639
+    },
+    {
+      "file": "pick-34",
+      "midi": 34,
+      "heard": 34,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 61.24716553287982,
+      "wallMs": 58.89589999988675
+    },
+    {
+      "file": "pick-35",
+      "midi": 35,
+      "heard": 35,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 76.30385487528345,
+      "wallMs": 76.78849999979138
+    },
+    {
+      "file": "pick-36",
+      "midi": 36,
+      "heard": 36,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 68.140589569161,
+      "wallMs": 65.23340000025928
+    },
+    {
+      "file": "pick-37",
+      "midi": 37,
+      "heard": 37,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 68.68480725623583,
+      "wallMs": 64.85680000018328
+    },
+    {
+      "file": "pick-38",
+      "midi": 38,
+      "heard": 38,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 60.52154195011338,
+      "wallMs": 59.42920000012964
+    },
+    {
+      "file": "pick-39",
+      "midi": 39,
+      "heard": 39,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 61.06575963718821,
+      "wallMs": 63.10380000062287
+    },
+    {
+      "file": "pick-40",
+      "midi": 40,
+      "heard": 40,
+      "attempts": 1,
+      "correct": true,
+      "sampleMs": 61.60997732426304,
+      "wallMs": 64.22459999937564
+    }
+  ]
+}

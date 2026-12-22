@@ -31,3 +31,5 @@ The Windows x64 release built with no warnings or errors. Run `./Build.ps1 -Mini
 The fixtures cover every semitone from MIDI 23 through 88, at 44.1 and 48 kHz, with sine, harmonic and noisy decaying harmonic signals. The mean spans the full bass and guitar range. Lower pitches generally need more history. Separate checks cover noise, silence, muted replucks, reference generation, queue overflow, 12 keys and all three tunings. The suite caught a secondary peak that was moving some attack timestamps later by up to 16 ms.
 
 Timing uses sample positions and excludes device delivery, CPU scheduling, screen rendering and human perception. The older physical round trip includes an output path and cannot be added to this mean to predict feedback latency. The short input tests establish capture and UI integration only. Real playing accuracy, physical output audibility, long-session stability and pluck-to-screen latency remain unmeasured in this app.
+
+See the [follow-up experiment](../Bench/README.md) for the matched five-runtime calculation, recorded bass comparisons and MiniFuse cable measurements.

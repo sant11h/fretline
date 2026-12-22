@@ -1,0 +1,40 @@
+{
+  "capturedAtUtc": "2026-12-22T03:25:55.7640228Z",
+  "configuration": {
+    "backend": "asio",
+    "device": "MiniFuse ASIO Driver",
+    "channel": 2,
+    "rate": 44100,
+    "framesPerBuffer": 256,
+    "bufferDurationMs": 5.804988662131519,
+    "driverReportedInputMs": 7.301587301587301,
+    "driverReportedOutputMs": 8.503401360544217,
+    "minimumBufferFrames": 8,
+    "maximumBufferFrames": 2048,
+    "originalPreferredBufferFrames": 256,
+    "note": "Driver-reported latency is not physical loopback verification. Sample rate is unchanged; an explicit buffer request is restored after capture."
+  },
+  "report": {
+    "callbacks": 345,
+    "packetDurationMs": {
+      "count": 345,
+      "median": 5.804988662131519,
+      "p95": 5.804988662131519,
+      "max": 5.804988662131519
+    },
+    "callbackIntervalMs": {
+      "count": 341,
+      "median": 5.9966,
+      "p95": 6.0183,
+      "max": 6.0438
+    },
+    "firstSampleTimestampAgeMs": null,
+    "discontinuities": null,
+    "oversizedPackets": 0,
+    "emptyCallbacks": 0,
+    "audioDurationSeconds": 2.0027210884353743,
+    "rms": 1.3817915103635163E-05,
+    "peak": 0.00023221969604492188
+  },
+  "measurement": "Input-only capture delivery statistics; no microphone audio is saved."
+}

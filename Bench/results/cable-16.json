@@ -1,0 +1,168 @@
+{
+  "measuredAtUtc": "2026-12-22T03:23:44.3057568Z",
+  "configuration": {
+    "backend": "asio",
+    "device": "MiniFuse ASIO Driver",
+    "inputChannel": 2,
+    "outputChannel": 1,
+    "rate": 44100,
+    "framesPerBuffer": 16,
+    "driverReportedInputMs": 1.8594104308390023,
+    "driverReportedOutputMs": 3.492063492063492,
+    "originalPreferredBufferFrames": 256,
+    "stimulusPeakDbfs": -36,
+    "pulseLengthSamples": 1024,
+    "maximumSearchLagMs": 200,
+    "note": "Output-to-input cable loopback, simultaneous duplex streams, no software input monitoring. Correlation lag includes output and input paths; no automatic driver-latency compensation."
+  },
+  "report": {
+    "validMeasurement": true,
+    "burstsEmitted": 13,
+    "validReturns": 13,
+    "roundTripMs": {
+      "count": 13,
+      "median": 6.751906287667845,
+      "p95": 6.751942821275367,
+      "max": 6.751964332905631
+    },
+    "callbacks": 13788,
+    "audioDurationSeconds": 5,
+    "completeCapture": true,
+    "samplePositionDiscontinuities": 0,
+    "outputTailZeroed": true,
+    "peakInput": 0.00065779686,
+    "measurement": "Physical round-trip estimate from coded-burst cross-correlation. Input-only latency cannot be independently isolated from this measurement."
+  },
+  "trials": [
+    {
+      "emittedSample": 22050,
+      "valid": true,
+      "roundTripSamples": 297.7592893761885,
+      "roundTripMs": 6.751911323723096,
+      "correlation": 0.8724913560556735,
+      "competingCorrelation": 0.13369517669618525,
+      "returnPeak": 0.0006377696990966797,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 37485,
+      "valid": true,
+      "roundTripSamples": 297.7539831096133,
+      "roundTripMs": 6.751791000217989,
+      "correlation": 0.8683696066196771,
+      "competingCorrelation": 0.1441153173129864,
+      "returnPeak": 0.0006476640701293945,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 52920,
+      "valid": true,
+      "roundTripSamples": 297.76162708113833,
+      "roundTripMs": 6.751964332905631,
+      "correlation": 0.8715942418091251,
+      "competingCorrelation": 0.13364581741133613,
+      "returnPeak": 0.0006387233734130859,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 68355,
+      "valid": true,
+      "roundTripSamples": 297.759067286152,
+      "roundTripMs": 6.751906287667845,
+      "correlation": 0.8735859771705623,
+      "competingCorrelation": 0.13191767916355474,
+      "returnPeak": 0.0006284713745117188,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 83790,
+      "valid": true,
+      "roundTripSamples": 297.76025832996163,
+      "roundTripMs": 6.751933295463982,
+      "correlation": 0.870993951045193,
+      "competingCorrelation": 0.13113917594448277,
+      "returnPeak": 0.0006278753280639648,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 99225,
+      "valid": true,
+      "roundTripSamples": 297.75978796103186,
+      "roundTripMs": 6.7519226295018555,
+      "correlation": 0.870086429751776,
+      "competingCorrelation": 0.13400370732760378,
+      "returnPeak": 0.0006223917007446289,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 114660,
+      "valid": true,
+      "roundTripSamples": 297.758379892802,
+      "roundTripMs": 6.751890700517052,
+      "correlation": 0.8719276400849247,
+      "competingCorrelation": 0.12698182894371704,
+      "returnPeak": 0.0006233453750610352,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 130095,
+      "valid": true,
+      "roundTripSamples": 297.75547581204495,
+      "roundTripMs": 6.75182484834569,
+      "correlation": 0.8686740998079988,
+      "competingCorrelation": 0.1294796466206529,
+      "returnPeak": 0.0006318092346191406,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 145530,
+      "valid": true,
+      "roundTripSamples": 297.75890074793807,
+      "roundTripMs": 6.751902511291113,
+      "correlation": 0.8721998662458524,
+      "competingCorrelation": 0.14773189415239343,
+      "returnPeak": 0.0006204843521118164,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 160965,
+      "valid": true,
+      "roundTripSamples": 297.75405019324256,
+      "roundTripMs": 6.75179252138872,
+      "correlation": 0.8682949465454589,
+      "competingCorrelation": 0.13445641539896183,
+      "returnPeak": 0.000635981559753418,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 176400,
+      "valid": true,
+      "roundTripSamples": 297.7606784182437,
+      "roundTripMs": 6.751942821275367,
+      "correlation": 0.8731208000426444,
+      "competingCorrelation": 0.13112213223081862,
+      "returnPeak": 0.000624537467956543,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 191835,
+      "valid": true,
+      "roundTripSamples": 297.7589789438265,
+      "roundTripMs": 6.751904284440511,
+      "correlation": 0.870301590394165,
+      "competingCorrelation": 0.12882047467638708,
+      "returnPeak": 0.0006577968597412109,
+      "status": "matched"
+    },
+    {
+      "emittedSample": 207270,
+      "valid": true,
+      "roundTripSamples": 297.7592431128219,
+      "roundTripMs": 6.751910274667163,
+      "correlation": 0.8728963561102249,
+      "competingCorrelation": 0.1491767480369422,
+      "returnPeak": 0.0006195306777954102,
+      "status": "matched"
+    }
+  ]
+}

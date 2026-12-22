@@ -1,0 +1,16 @@
+[
+  {
+    "name": "JavaScript",
+    "medianUs": 22.8,
+    "p95Us": 28.8,
+    "p99Us": 49.6,
+    "checksum": 1100433.7343406205
+  },
+  {
+    "name": "WebAssembly",
+    "medianUs": 19.8,
+    "p95Us": 25.5,
+    "p99Us": 39.1,
+    "checksum": 1100433.7343406205
+  }
+]
