@@ -10,4 +10,11 @@
     <ProjectReference Include="../Audio/Audio.csproj" />
     <ProjectReference Include="../Music/Music.csproj" />
   </ItemGroup>
+  <!-- A patched older runtime can have newer timestamps than the next major runtime. -->
+  <Target Name="RefreshPublishedRuntime" AfterTargets="ComputeFilesToPublish" Condition="'$(SelfContained)' == 'true' and '$(PublishSingleFile)' != 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" CopyToPublishDirectory="IfDifferent"
+                             Condition="'%(ResolvedFileToPublish.CopyToPublishDirectory)' == 'PreserveNewest'" />
+    </ItemGroup>
+  </Target>
 </Project>

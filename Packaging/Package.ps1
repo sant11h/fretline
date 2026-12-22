@@ -7,9 +7,8 @@ if ($exe.VersionInfo.ProductVersion.Split('+')[0] -ne $Version.ToString()) {
     throw "Fretline.exe does not match release version $Version"
 }
 
-# Stage an explicit list in an empty directory. Never package a local profile or plug-in.
+# Stage notices separately from the publish directory. Package only named files.
 $stage = New-Item -ItemType Directory -Path "reports/package-$([guid]::NewGuid().ToString('N'))"
-Copy-Item -LiteralPath $exe.FullName, 'LICENSE', 'Packaging/Readme.txt', 'Packaging/Notices.txt' -Destination $stage.FullName
 $licenses = New-Item -ItemType Directory -Path "$stage/Licenses"
 $assets = Get-Content Desktop/obj/project.assets.json -Raw | ConvertFrom-Json
 function Copy-PackageNotice([string]$Package, [string]$File, [string]$Target) {
@@ -42,7 +41,8 @@ Copy-PackageNotice $tensors LICENSE.TXT tensors.txt
 Copy-PackageNotice $tensors THIRD-PARTY-NOTICES.TXT tensors-third-party.txt
 
 $zip = Join-Path $PSScriptRoot '../artifacts/Fretline-win-x64.zip'
-Compress-Archive -Path "$stage/*" -DestinationPath $zip -CompressionLevel Optimal -Force
+$files = @($exe.FullName, 'LICENSE', 'Packaging/Readme.txt', 'Packaging/Notices.txt', $licenses.FullName)
+Compress-Archive -LiteralPath $files -DestinationPath $zip -CompressionLevel Optimal -Force
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  Fretline-win-x64.zip" | Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
 Write-Host "Packaged Fretline $Version  ($hash)"
