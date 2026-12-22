@@ -1,0 +1,57 @@
+using System.IO;
+using System.Text.Json;
+using Fretline.Audio;
+using Fretline.Music;
+
+namespace Fretline;
+
+public sealed class Profile
+{
+    public AudioSettings Audio { get; set; } = new();
+    public string InstrumentId { get; set; } = "bass4";
+    public Dictionary<string, int> FretCounts { get; set; } = [];
+    public Instrument Configure(Instrument model) =>
+        model with { Frets = Math.Clamp(FretCounts.GetValueOrDefault(model.Id, model.Frets), 17, model.Frets) };
+    public int Key { get; set; }
+    public Dictionary<string, int> Seeds { get; set; } = [];
+    public string Lesson { get; set; } = "Open strings";
+    public Dictionary<string, Record> History { get; set; } = [];
+
+    public Record For(Lesson lesson)
+    {
+        string id = $"{InstrumentId}/{lesson.Group}/{lesson.Title}" + (lesson.Transposable ? "/" + Key : "");
+        if (!History.TryGetValue(id, out var data)) History[id] = data = new();
+        if (data.Take.Index < 0 || data.Take.Index > (data.Take.Review?.Length ?? lesson.Steps.Length) ||
+            data.Take.Review is { Length: 0 } || data.Take.Review?.Any(i => i < 0 || i >= lesson.Steps.Length) == true)
+            data.Take = new();
+        return data;
+    }
+}
+
+public sealed class ProfileStore(string folder)
+{
+    readonly string file = Path.Combine(folder, "practice.json");
+    public Profile Load()
+    {
+        foreach (var path in new[] { file, file + ".bak" })
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path));
+                if (p is { FretCounts: not null, Seeds: not null, Audio: not null, History: not null, Key: >= 0 and < 12 } &&
+                    p.History.Values.All(r => r?.Take is { Misses: not null, Reveals: not null })) return p;
+            }
+            catch (JsonException) { }
+        }
+        return new();
+    }
+
+    public void Save(Profile p)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(file + ".tmp", JsonSerializer.Serialize(p));
+        if (File.Exists(file)) File.Replace(file + ".tmp", file, file + ".bak");
+        else File.Move(file + ".tmp", file);
+    }
+}

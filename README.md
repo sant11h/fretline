@@ -1,0 +1,52 @@
+# Fretline
+
+An offline Windows instrument trainer. Start on a four-string bass and play through 58 guided lessons with a 24-fret neck. Five-string bass and guitar are also available.
+
+![D Dorian practice screen](docs/mode.png)
+
+## First session
+
+1. Run **Start-Fretline.cmd** or **artifacts/Fretline/Fretline.exe**. The published x64 folder includes .NET. Keep its files together.
+2. Choose **Start listening**. Select your physical input and channel. For a MiniFuse, choose its ASIO driver and the jack where the bass is connected. A Windows microphone or interface via WASAPI also works.
+3. Choose **Apply and listen**. Play each open string and check the tuner. The standard bass pitches are E1, A1, D2 and G2. A reading near zero cents means you're in tune. If soft plucks fail, lower the threshold. Raise it if touching the frets triggers attempts. Press **Done** to begin scoring.
+4. In **Foundations → Open strings**, play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
+5. Under **Fretboard**, set the number of frets to match your instrument. The default is 24. The lesson selector in the top bar lists the exercises in each section.
+
+Use headphones for ear training. With ASIO active, references play through the first output pair. Otherwise they use Windows default playback. There is no software monitoring. Use the interface's direct monitor if you want to hear the bass.
+
+### How to practice
+
+| Section | Play |
+| --- | --- |
+| Foundations | Open strings, fret placement, string crossing and octaves |
+| Fretboard | Natural notes and chromatic runs on each string, then shuffled recall across every fret |
+| Intervals | Root, interval and return for all 12 distances up to an octave |
+| Triads | Major, minor, diminished, augmented, major inversions and a dominant seventh |
+| Scales | Major, natural minor, both pentatonics, blues and harmonic minor |
+| Modes | All seven diatonic modes with characteristic tones explained |
+| Ear training | Echo a hidden string or hear a pair and find the second note by ear |
+| Bass lines | Root and fifth, a walking line and a minor groove |
+
+Change keys to transpose the patterns. Green marks the shape and orange marks the current target. Click any fret to audition it or use **Hear sequence**. Playback pauses scoring. In ear lessons, press **Listen** before each answer. Restart reshuffles recall and ear exercises.
+
+Accuracy counts all detected attempts. First-try results exclude missed or revealed steps. Finishing in any key completes that lesson in the course, while history separates keys and instruments. Progress, selected input and preferences stay in `%LOCALAPPDATA%\Fretline\practice.json` with a previous-save backup. No recorded audio leaves memory.
+
+### Limits
+
+Scoring checks pitch with octave, one note at a time. Equal pitches on different strings sound alike to the detector, so fingerings are suggestions. Play chords as arpeggios. Rhythm, articulation and hand technique are coached in the text and aren't graded. Buzz, ringing strings, room noise and very strong overtones may cause missed or incorrect detections. See [audio design and verification](docs/audio.md).
+
+## Build and extend
+
+Use Windows x64 and a .NET 10 or later SDK with the .NET 10 desktop runtime for development.
+
+```powershell
+./Build.ps1
+dotnet run --project Desktop
+```
+
+The script restores locked packages, runs the checks, publishes a self-contained app and smoke-tests that executable using a new isolated profile under `reports/`. The default build enumerates input devices without opening one. With the MiniFuse connected and free, `./Build.ps1 -MiniFuse` also tests live input without playing any tones.
+
+- **Music** is a platform-independent .NET library. Add standard fretted tunings to `Instrument.Library` with a unique ID, display name, low-to-high open MIDI pitches and fret limit. For example, a drop-D bass uses `[26, 33, 38, 43]`. The current UI supports 17–24 frets on the included presets. The fingering search assumes ascending tuning and one semitone per fret. Check that new ranges cover the course's octave and inversion exercises.
+- **Course.Build** generates the lessons. Patterns specify semitone offsets and scale degrees. **Practice** evaluates attempts, reveals and review sets. Progress keys use the instrument ID, group, lesson title and optional key, so migrate saved keys if renaming lessons.
+- **Audio** owns capture, pitch estimation and reference synthesis. The MIT-licensed capture, queue, contracts and pitch code were adapted from FretEcho Desktop. See [LICENSE](LICENSE).
+- **Desktop** is the WPF shell and persistence layer. **Checks** exercises course generation, session rules and the DSP. No web server or browser runtime is needed.

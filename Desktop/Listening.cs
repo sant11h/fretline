@@ -1,0 +1,174 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Shapes;
+using Fretline.Audio;
+using Fretline.Music;
+using static Fretline.Paint;
+
+namespace Fretline;
+
+public partial class MainWindow
+{
+    Practice? referenceRun;
+    void Arm()
+    {
+        engine.Control(new(++epoch, true, playing, true));
+    }
+
+    void Ready()
+    {
+        Arm();
+        Connect.Content = Label(Connected ? "\uE71A" : "\uE720", Connected ? "Stop listening" : "Start listening");
+        Connect.Background = Color(Connected ? "#116750" : "#192538");
+        Connect.ToolTip = Connected ? $"{engine.Diagnostics?.Device}  ·  Input {engine.Diagnostics?.Channel}" : "Choose an input and play";
+        if (!Connected) Meter(null);
+        if (playing) Status("Listen first", "Scoring pauses during playback.");
+        else if (run.Finished)
+            Status(run.Take.Review == null ? "Lesson complete" : "Review complete",
+                $"{run.Count} correct in {run.Take.Attempts} plucks. " +
+                (run.NeedsReview ? "Review the notes you missed or revealed." : "Every note on the first try."), 1);
+        else if (!Connected)
+            Status("Ready when you are", "Select Start listening to practice with your instrument.");
+        else if (lesson.Ear && !run.Heard) Status("Listen to the reference", "Press Listen, then play your answer.");
+        else Status("Listening", "Pluck one note at a time. Mute between notes.");
+    }
+
+    void Status(string title, string body, int state = 0)
+    {
+        Feedback.Text = title;
+        Detail.Text = body;
+        StatusDisc.Background = Color(state switch { 1 => "#DBF6EB", 2 => "#FFEADF", _ => "#EAF0F6" });
+        StatusIcon.Foreground = Color(state switch { 1 => "#087657", 2 => "#C04C21", _ => "#526680" });
+        StatusIcon.Text = state switch { 1 => "\uE73E", 2 => "\uE7BA", _ => playing ? "\uE767" : "\uE720" };
+    }
+
+    void Meter(DetectionEvent? input)
+    {
+        double db = 20 * Math.Log10(Math.Max(input?.Rms ?? 0, .000001));
+        for (int i = 0; i < Bars.Children.Count; i++)
+        {
+            double mark = -60 + (i + .5) * 60 / Bars.Children.Count;
+            ((Rectangle)Bars.Children[i]).Fill = Color(db < mark ? "#DEE5EE" : mark >= -3 ? "#DA5524" :
+                mark < profile.Audio.AttemptThresholdDb ? "#91A3B8" : "#0AA47A");
+        }
+        Detected.Text = input?.Frame is { } f ? Notes.Name(f.Midi) : "—";
+        Cents.Text = input?.Frame is { } note ? $"{note.Cents:+0;-0;0} cents" : Connected ? $"{Math.Max(-60, db):F0} dBFS" : "Input off";
+    }
+
+    void Receive(DetectionEvent e)
+    {
+        if (closed) return;
+        if (setup != null) { setup.ShowLevel(e); return; }
+        if (playing || modal || epoch != e.Generation) return;
+        Meter(e);
+        if (e is not { Stable: true, Frame: { } p }) return;
+        var expected = run.Midi;
+        var previous = run.Current;
+        Result result = run.Play(p.Midi);
+        if (result == Result.Ignored) return;
+        if (result == Result.Wrong)
+        {
+            int delta = expected - p.Midi;
+            string adjustment = Math.Abs(delta) == 12 ? "an octave" :
+                $"{Math.Abs(delta)} semitone{(Math.Abs(delta) == 1 ? "" : "s")}";
+            string hint = run.Hidden ? "Listen again and try a " + (delta > 0 ? "higher" : "lower") + " pitch."
+                : $"Go {delta switch { > 0 => "up", _ => "down" }} {adjustment}. " +
+                  (run.ShowPosition ? Location(run.Current.Place) : "Try again on the suggested string.");
+            Status($"Heard {Notes.Name(p.Midi)}  ·  Try again", hint, 2);
+        }
+        else
+        {
+            if (lesson.Recall) labels = false;
+            Draw();
+            Ready();
+            string played = NoteName(previous) + Octave(previous);
+            if (!run.Finished)
+            {
+                string tip = lesson.Ear ? "Press Listen for the next sound." : $"Next up  ·  {NoteName(run.Current)}{Octave(run.Current)}";
+                Status($"Correct  ·  {played}" + (previous.Reference != null ? $"  ·  {previous.Role}" : ""), tip, 1);
+            }
+            else if (previous.Reference != null) Detail.Text = $"{played}  ·  {previous.Role}.  " + Detail.Text;
+        }
+        // Let WPF paint the result before writing progress to disk.
+        if (run.Finished) Save();
+        else Dispatcher.InvokeAsync(Save, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    void Toggle(object sender, RoutedEventArgs e)
+    {
+        if (Connected) { Disconnect(); return; }
+        if (profile.Audio.DeviceId == null) { Configure(sender, e); return; }
+        try { engine.Open(profile.Audio); Ready(); }
+        catch (Exception ex) { OpenSettings(ex.Message); }
+    }
+    void Disconnect()
+    {
+        try { engine.Close(); }
+        catch (Exception ex) { Warning.Text = ex.Message; }
+        Ready();
+    }
+    void Configure(object sender, RoutedEventArgs e) => OpenSettings(null);
+    void OpenSettings(string? message)
+    {
+        modal = true;
+        setup = new(engine, profile, message) { Owner = this };
+        setup.ShowDialog();
+        setup = null;
+        modal = false;
+        Ready();
+        Save();
+    }
+    void Listen(object sender, RoutedEventArgs e)
+    {
+        if (run.Current.Reference is int root) Play(true, root, run.Midi);
+        else Play(true, run.Midi);
+    }
+
+    void Demonstrate(object sender, RoutedEventArgs e)
+    {
+        if (playing) { StopPreview(); Ready(); return; }
+        Play(false, Enumerable.Range(0, run.Count).Select(i => instrument.Pitch(run.Step(i).Place)).ToArray());
+        if (!playing) return;
+        Demo.Content = Label("\uE71A", "Stop preview");
+        Demo.IsEnabled = true;
+        Status("Playing the sequence", "Listen to the pattern before playing it back.");
+    }
+
+    void StopPreview()
+    {
+        engine.StopTone();
+        referenceRun = null;
+        EndPlayback();
+    }
+
+    void Play(bool isReference, params int[] notes)
+    {
+        if (playing) return;
+        playing = true;
+        referenceRun = isReference ? run : null;
+        Arm();
+        Hear.IsEnabled = Demo.IsEnabled = false;
+        try
+        {
+            int duration = engine.Play(notes);
+            Status(isReference ? "Listen first" : $"Preview  ·  {Notes.Name(notes[0])}", "Scoring pauses during playback.");
+            playback.Interval = TimeSpan.FromMilliseconds(duration + 230);
+            playback.Start();
+        }
+        catch (Exception ex)
+        {
+            referenceRun = null;
+            EndPlayback();
+            Status("Playback unavailable", ex.Message, 2);
+        }
+    }
+    void EndPlayback()
+    {
+        playback.Stop();
+        playing = false;
+        if (referenceRun == run) run.Listened();
+        referenceRun = null;
+        Draw();
+        Ready();
+    }
+}

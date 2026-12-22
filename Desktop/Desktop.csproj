@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Fretline.ico</ApplicationIcon>
+    <AssemblyName>Fretline</AssemblyName>
+    <RootNamespace>Fretline</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Audio/Audio.csproj" />
+    <ProjectReference Include="../Music/Music.csproj" />
+  </ItemGroup>
+</Project>

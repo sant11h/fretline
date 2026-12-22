@@ -1,0 +1,45 @@
+<Window x:Class="Fretline.AudioSetup" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource {x:Type Window}}" Title="Audio setup" Width="540" Height="710" MinWidth="500" MinHeight="520"
+ WindowStartupLocation="CenterOwner" Background="White">
+ <ScrollViewer Background="White" VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="27,22">
+   <TextBlock Text="Audio setup" FontSize="26" FontWeight="Bold"/>
+   <TextBlock Style="{StaticResource Body}" Margin="0,6,0,16" Text="Plug into your interface or use a microphone. Choose the physical channel your instrument uses. No audio is saved."/>
+   <TextBlock Style="{StaticResource Caption}" Text="INPUT DEVICE"/>
+   <ComboBox x:Name="Devices" Margin="0,6,0,14" SelectionChanged="Selected" AutomationProperties.Name="Input device"/>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="15"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <StackPanel>
+     <TextBlock Style="{StaticResource Caption}" Text="CHANNEL"/>
+     <ComboBox x:Name="Channels" Margin="0,6,0,0" AutomationProperties.Name="Input channel"/>
+    </StackPanel>
+    <StackPanel Grid.Column="2">
+     <TextBlock Style="{StaticResource Caption}" Text="ASIO BUFFER"/>
+     <ComboBox x:Name="Buffers" Margin="0,6,0,0" AutomationProperties.Name="ASIO buffer"/>
+    </StackPanel>
+   </Grid>
+   <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,7,0,13" Text="Try 64 frames for faster response. Increase it if audio drops. The original buffer is restored on normal disconnect."/>
+   <Border CornerRadius="10" Padding="16" Background="#F4F6F9">
+    <StackPanel>
+     <DockPanel>
+      <TextBlock x:Name="Value" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource Rust}"/>
+      <TextBlock Text="Pluck threshold" FontWeight="SemiBold"/>
+     </DockPanel>
+     <Slider x:Name="Gate" Minimum="-60" Maximum="-12" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,9,0,4" AutomationProperties.Name="Pluck threshold"/>
+     <TextBlock Style="{StaticResource Body}" FontSize="13" Text="Aim for 0 cents when tuning. Lower the threshold for quiet notes or raise it if fretting alone scores a note."/>
+     <ProgressBar x:Name="Level" Height="6" Minimum="-60" Maximum="0" Foreground="#118665" Margin="0,12,0,7"/>
+     <TextBlock x:Name="Tuner" FontWeight="SemiBold"/>
+    </StackPanel>
+   </Border>
+   <TextBlock x:Name="Info" Style="{StaticResource Body}" Margin="0,10,0,8" MinHeight="44"/>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="Done" Click="Done" IsCancel="True"/>
+    <StackPanel Orientation="Horizontal">
+     <Button x:Name="Start" Content="Apply and listen" Style="{StaticResource Primary}" Click="Apply"/>
+     <Button x:Name="Stop" Content="Disconnect" Margin="8,0,0,0" Click="Disconnect"/>
+    </StackPanel>
+   </DockPanel>
+   <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,9,0,0" Text="Test freely here. Scoring resumes in the lesson. Reference audio plays through ASIO outputs 1–2 or the Windows default output."/>
+  </StackPanel>
+ </ScrollViewer>
+</Window>

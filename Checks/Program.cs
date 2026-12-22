@@ -1,0 +1,152 @@
+using Fretline.Audio;
+using Fretline.Music;
+
+internal static class Program
+{
+    [STAThread]
+    static void Main(string[] args)
+    {
+        int checks = 0;
+        void Assert(bool ok, string message)
+        {
+            if (!ok) throw new Exception(message);
+            checks++;
+        }
+
+        foreach (var instrument in Instrument.Library)
+            for (int key = 0; key < 12; key++)
+            {
+                var lessons = Course.Build(instrument, key, 7000 + key);
+                Assert(lessons.Select(x => x.Title).Distinct().Count() == lessons.Length, "Unique lessons");
+                Assert(lessons.Where(l => l.Recall).SelectMany(l => l.Steps).Select(t => t.Place).ToHashSet()
+                    .SetEquals(instrument.Positions), "Every position in recall");
+                Assert(lessons.Count(l => l.Group == "Modes") == 7, "Seven modes");
+                foreach (var lesson in lessons)
+                {
+                    var rec = new Record();
+                    var run = new Practice(instrument, lesson, rec);
+                    Assert(lesson.Steps.Length > 0, "No empty lesson");
+                    foreach (var t in lesson.Steps)
+                    {
+                        Assert(t.Place.Fret >= 0 && t.Place.Fret <= instrument.Frets, "Valid position");
+                        Assert(run.Midi == instrument.Pitch(t.Place), "Expected pitch");
+                        if (t.Spelling is string name)
+                        {
+                            int natural = "C D EF G A B".IndexOf(name[0]);
+                            int accidental = name.Count(c => c == '♯') - name.Count(c => c == '♭');
+                            Assert((natural + accidental + 12) % 12 == run.Midi % 12, "Spelling " + name);
+                        }
+                        if (lesson.Ear)
+                        {
+                            Assert(run.Hidden && run.Play(run.Midi) == Result.Ignored, "Requires playback");
+                            run.Listened();
+                        }
+                        Assert(run.Play(run.Midi + 12) == Result.Wrong, "Reject octave errors");
+                        Assert(run.Play(run.Midi) == (run.Finished ? Result.Finished : Result.Correct), "Advance");
+                    }
+                    Assert(run.Finished && rec.Completions == 1 && run.Unaided == 0 && run.Play(0) == Result.Ignored, "Finish once");
+                    run.Restart(true);
+                    Assert(run.Count == lesson.Steps.Length && !run.Finished, "Restart misses");
+                }
+            }
+        var bass = Instrument.Library[0];
+        var library = Course.Build(bass, 0, 13);
+        var major = library.Single(l => l.Title == "Major triad");
+        var trial = new Practice(bass, major, new());
+        Assert(major.Steps.Select(t => t.Spelling).SequenceEqual(["C", "E", "G", "E", "C"]), "C major");
+        trial.Play(trial.Midi);
+        trial.Play(0);
+        trial.Play(0);
+        trial.Reveal();
+        trial.Play(trial.Midi);
+        trial.Play(trial.Midi);
+        trial.Reveal();
+        while (!trial.Finished) trial.Play(trial.Midi);
+        Assert(trial.Unaided == 3, "Hints and retries count once");
+        trial.Restart(true);
+        Assert(trial.Count == 2 && trial.Midi % 12 == 4, "Review subset");
+        var q = new AudioRing(3);
+        q.Write([1, 2], 0, 1000);
+        q.Write([3, 4], 2, 1000);
+        Assert(q.DroppedPackets == 1, "Overflow");
+        q.TryRead(out _, out _);
+        q.Write([3, 4], 2, 1000);
+        for (int i = 2; i <= 4; i++) Assert(q.TryRead(out float x, out double stamp) && x == i && stamp == i - 1, "Wraparound");
+
+        var random = new Random(57);
+        List<double> delays = [];
+        foreach (int rate in new[] { 44100, 48000 })
+            foreach (int midi in Enumerable.Range(23, 66))
+                foreach (int shape in new[] { 0, 1, 2 })
+                {
+                    var detector = new PitchProcessor(rate, 2048, Math.Pow(10, -36 / 20d));
+                    var found = new List<DetectionEvent>();
+                    int onset = rate / 10 + shape * 61;
+                    for (int i = 0; i < rate * .32; i++)
+                    {
+                        double t = (i - onset) / (double)rate;
+                        double p = Math.Tau * 440 * Math.Pow(2, (midi - 69) / 12d) * t + .71 * shape;
+                        double value = .17 * Math.Sin(p);
+                        if (shape > 0) value += .09 * Math.Sin(p * 2) + .04 * Math.Sin(p * 3);
+                        if (shape == 2) value = value * Math.Exp(-5 * t) + .008 * (random.NextDouble() - .5);
+                        var e = detector.Push(i < onset ? 0 : (float)value, i * 1000d / rate);
+                        if (e is { Stable: true }) found.Add(e);
+                        if (i == rate / 4) detector.Reset(1, true, 250);
+                    }
+                    Assert(found.Count == 1 && found[0].Frame?.Midi == midi,
+                        $"{midi} at {rate}, shape {shape}, heard {string.Join(',', found.Select(e => e.Frame?.Midi))}");
+                    Assert(Math.Abs(found[0].TimestampMs - onset * 1000d / rate) < 5, $"Onset timestamp {midi} {shape} {rate} {found[0].TimestampMs - onset * 1000d / rate}");
+                    delays.Add(found[0].ConfirmedMs - onset * 1000d / rate);
+                }
+        Console.WriteLine($"{delays.Count} synthetic attacks, mean confirmation {delays.Average():F2} ms, p95 {delays.Order().ElementAt((int)(.95 * delays.Count)):F2} ms");
+        var gate = new PitchProcessor(48000, 2048, .04);
+        int hits = 0;
+        for (int i = 0; i < 96000; i++)
+        {
+            double t = i / 48000d;
+            float x = (float)(t switch
+            {
+                < .15 => 0,
+                < .5 => random.NextDouble() * .15 - .075,
+                < .8 => .024 * Math.Sin(2 * Math.PI * 110 * t),
+                < 1.2 => .2 * Math.Sin(2 * Math.PI * 110 * t),
+                < 1.6 => 0,
+                _ => .2 * Math.Sin(2 * Math.PI * 110 * t)
+            });
+            if (gate.Push(x, t * 1000) is { Stable: true })
+            {
+                Assert(t >= .8, "Silence, white noise, and quiet note rejection");
+                hits++;
+            }
+        }
+        Assert(hits == 2, "Replucked note");
+        var tone = ToneGenerator.Phrase(44100, 28, 40);
+        Assert(tone.All(s => Math.Abs(s) < .3) && tone.Max() > .05, "Reference rendering");
+        Console.WriteLine($"{checks} assertions passed");
+
+        if (args.Length == 2 && args[0] == "--device")
+        {
+            var list = AudioEngine.ListDevices();
+            foreach (var device in list.Where(d => d.Label.Contains(args[1], StringComparison.OrdinalIgnoreCase))) Console.WriteLine(device);
+            var match = list.Where(d => d.Label.Contains(args[1], StringComparison.OrdinalIgnoreCase) &&
+                !d.Label.Contains("loopback", StringComparison.OrdinalIgnoreCase)).OrderByDescending(d => d.Label.StartsWith("Input")).DistinctBy(d => d.Backend).ToList();
+            Assert(match.Count != 0, "Device missing");
+            foreach (var device in match)
+            {
+                using var audio = new AudioEngine();
+                int frames = 0;
+                string? failure = null;
+                audio.Detection += e => Interlocked.Increment(ref frames);
+                audio.Error += text => failure = text;
+                var diag = audio.Open(new(device.DeviceId));
+                Thread.Sleep(1200);
+                audio.SetAttemptThresholdDb(-30);
+                audio.Control(new(2, true, false, true));
+                Thread.Sleep(1200);
+                Console.WriteLine($"{audio.Diagnostics}, updates {frames}");
+                Assert(frames > 25 && audio.Diagnostics?.DroppedPackets == 0 && failure == null, failure ?? "No capture");
+                audio.Close();
+            }
+        }
+    }
+}

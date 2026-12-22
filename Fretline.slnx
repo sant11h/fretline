@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Audio/Audio.csproj" />
+  <Project Path="Checks/Checks.csproj" />
+  <Project Path="Desktop/Desktop.csproj" />
+  <Project Path="Music/Music.csproj" />
+</Solution>
