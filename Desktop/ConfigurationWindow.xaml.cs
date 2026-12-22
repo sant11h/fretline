@@ -9,6 +9,7 @@ public partial class ConfigurationWindow : Window
 {
     readonly AudioEngine engine;
     readonly Profile profile;
+    readonly DeviceInfo[] windowsOutputs = [];
     readonly int[] sizes = [0, 32, 64, 128, 256, 512];
 
     public ConfigurationWindow(AudioEngine engine, Profile profile, string? message)
@@ -32,13 +33,8 @@ public partial class ConfigurationWindow : Window
         Gateway.Checked += SelectSound;
         Volume.Value = profile.MonitorDb;
         Volume.ValueChanged += (_, _) => AdjustVolume();
-        var outputs = new List<DeviceInfo> { new("", "ASIO outputs 1–2  ·  Lowest latency", "asio") };
-        try { outputs.AddRange(AudioEngine.ListOutputs()); }
+        try { windowsOutputs = AudioEngine.ListOutputs(); }
         catch (Exception ex) { message ??= ex.Message; }
-        Outputs.ItemsSource = outputs;
-        Outputs.SelectedItem = outputs.FirstOrDefault(o => o.DeviceId == profile.OutputId) ?? outputs[0];
-        if (Outputs.SelectedIndex == 0) profile.OutputId = null;
-        Outputs.SelectionChanged += ChangeOutput;
         Closing += (_, _) => CloseEditor();
         Update(false);
         try
@@ -89,6 +85,7 @@ public partial class ConfigurationWindow : Window
 
     void Update(bool applied)
     {
+        UpdateOutputs();
         AdjustVolume();
         RefreshMonitor();
         Stop.IsEnabled = engine.Diagnostics != null;
@@ -103,7 +100,11 @@ public partial class ConfigurationWindow : Window
             var settings = new AudioSettings(device.DeviceId, Channels.SelectedIndex + 1,
                 Buffers.IsEnabled ? sizes[Buffers.SelectedIndex] : 0, AttemptThresholdDb: Gate.Value);
             CloseEditor();
-            engine.Open(settings, profile.OutputId);
+            string? id = profile.OutputId;
+            if (id?.StartsWith(AudioEngine.PairPrefix, StringComparison.Ordinal) == true &&
+                profile.Audio.DeviceId != settings.DeviceId) id = null;
+            engine.Open(settings, id);
+            profile.OutputId = id;
             profile.Audio = settings;
             Update(true);
         }
@@ -134,10 +135,26 @@ public partial class ConfigurationWindow : Window
         engine.Monitor?.SetVolume(Volume.Value);
     }
 
+    void UpdateOutputs()
+    {
+        Outputs.SelectionChanged -= ChangeOutput;
+        var outputs = engine.AsioOutputs.ToList();
+        if (outputs.Count == 0) outputs.Add(AudioEngine.DefaultOutput);
+        var id = profile.OutputId;
+        if (engine.Monitor == null && id?.StartsWith(AudioEngine.PairPrefix, StringComparison.Ordinal) == true &&
+            int.TryParse(id[(id.LastIndexOf('/') + 1)..], out var first))
+            outputs.Add(new(id, $"ASIO {first + 1}–{first + 2}  ·  Saved output", "asio"));
+        outputs.AddRange(windowsOutputs);
+        Outputs.ItemsSource = outputs;
+        Outputs.SelectedItem = outputs.FirstOrDefault(o => o.DeviceId == id) ?? outputs[0];
+        if (Outputs.SelectedIndex == 0) profile.OutputId = null;
+        Outputs.SelectionChanged += ChangeOutput;
+    }
+
     void ChangeOutput(object sender, SelectionChangedEventArgs e)
     {
         if (Outputs.SelectedItem is not DeviceInfo device) return;
-        string? id = device.Backend == "asio" ? null : device.DeviceId;
+        string? id = device.DeviceId == "" ? null : device.DeviceId;
         try
         {
             if (engine.Monitor != null) engine.SelectOutput(id);
@@ -177,9 +194,11 @@ public partial class ConfigurationWindow : Window
         var monitor = engine.Monitor;
         UpdateLevels();
         TestOutput.IsEnabled = monitor != null;
-        OutputHint.Text = profile.OutputId == null ?
-            "Bass and lesson notes play through the interface headphone jack." :
-            "Bass and lesson notes play through Windows. This adds latency.";
+        OutputHint.Text = Outputs.SelectedItem is DeviceInfo { Backend: "wasapi" }
+            ? "Bass and lesson notes play through Windows. This adds latency."
+            : engine.AsioLatencyMs is double ms
+                ? $"Direct ASIO  ·  {engine.Diagnostics!.BufferFrames} frames  ·  {ms:F1} ms driver input + output"
+                : "Connect an ASIO device to see its available stereo outputs.";
         SoundHint.Text = profile.PreferGateway ? "Open Gateway to load a .nam amp and optional .wav cabinet IR." :
             "Hear the unprocessed input. The tuner always uses this signal.";
         bool active = monitor?.Enabled == true;

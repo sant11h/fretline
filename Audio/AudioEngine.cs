@@ -7,8 +7,14 @@ public sealed class AudioEngine : IDisposable
 {
     public string? GatewayStateFile { get; init; }
     public InstrumentMonitor? Monitor { get; private set; }
-    WindowsOutput? windowsOutput;
-    public string? OutputId => windowsOutput?.Id;
+    sealed record OutputRoute(string? Id = null, int Channel = 0, WindowsOutput? Windows = null);
+    OutputRoute output = new();
+    public string? OutputId => output.Id;
+    public const string PairPrefix = "asio-pair:";
+    public static readonly DeviceInfo DefaultOutput = new("", "ASIO 1–2  ·  Main output", "asio");
+    public IReadOnlyList<DeviceInfo> AsioOutputs { get; private set; } = [DefaultOutput];
+    public double? AsioLatencyMs => asio == null ? null :
+        (asio.InputLatencySamples + asio.OutputLatencySamples) * 1000d / asio.CurrentSampleRate;
     AsioDevice? asio;
     WasapiRecorder? wasapi;
     Thread? worker;
@@ -54,15 +60,26 @@ public sealed class AudioEngine : IDisposable
         Monitor.Mute();
         StopTone();
         WindowsOutput? next = null;
-        if (id != null)
+        int channel = 0;
+        if (id?.StartsWith(PairPrefix, StringComparison.Ordinal) == true)
+        {
+            int index = -1;
+            for (int i = 1; i < AsioOutputs.Count; i++)
+                if (AsioOutputs[i].DeviceId == id) index = i;
+            if (index < 0) throw new ArgumentException("Choose an available output pair for this ASIO driver.");
+            channel = index * 2;
+            if (inputChannel / 2 == index && AsioOutputs[index].Label.Contains("loopback", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Choose a physical instrument input before routing to loopback.");
+        }
+        else if (id != null)
         {
             next = new WindowsOutput(id, diagnostics!.SampleRate);
             next.Stopped += message =>
             {
-                if (!stopping && Volatile.Read(ref windowsOutput) == next) Error?.Invoke(message);
+                if (!stopping && Volatile.Read(ref output).Windows == next) Error?.Invoke(message);
             };
         }
-        Interlocked.Exchange(ref windowsOutput, next)?.Dispose();
+        Interlocked.Exchange(ref output, new OutputRoute(id, channel, next)).Windows?.Dispose();
     }
 
     public AudioDiagnostics Open(AudioSettings settings, string? outputId = null)
@@ -109,6 +126,14 @@ public sealed class AudioEngine : IDisposable
         if (settings.Channel > caps.NbInputChannels) throw new ArgumentException("That ASIO input channel is unavailable.");
         int rate = asio.CurrentSampleRate;
         if (settings.BufferFrames != 0 && settings.BufferFrames != caps.BufferPreferredSize) originalBuffer = caps.BufferPreferredSize;
+        AsioOutputs = Enumerable.Range(0, caps.NbOutputChannels / 2).Select(pair =>
+        {
+            if (pair == 0) return DefaultOutput;
+            int first = pair * 2;
+            string label = caps.OutputChannelInfos[first].name;
+            if (label.EndsWith(" Left", StringComparison.OrdinalIgnoreCase)) label = label[..^5];
+            return new DeviceInfo($"{PairPrefix}{name}/{first}", $"ASIO {first + 1}–{first + 2}  ·  {label}", "asio");
+        }).ToArray();
         asio.InitDuplex(new AsioDuplexOptions
         {
             InputChannels = [inputChannel],
@@ -126,13 +151,13 @@ public sealed class AudioEngine : IDisposable
                 ReadOnlySpan<float> reference = playback == null ? default : playback.Samples.AsSpan(playback.Position, count);
                 if (Monitor is { } monitor)
                 {
-                    var destination = Volatile.Read(ref windowsOutput);
-                    var left = block.GetOutput(0);
-                    var right = block.GetOutput(1);
+                    var destination = Volatile.Read(ref output);
+                    var left = block.GetOutput(destination.Channel);
+                    var right = block.GetOutput(destination.Channel + 1);
                     monitor.Render(input, left, right, reference);
-                    if (destination != null)
+                    if (destination.Windows != null)
                     {
-                        destination.Queue.Write(left, right);
+                        destination.Windows.Queue.Write(left, right);
                         left.Clear();
                         right.Clear();
                     }
@@ -284,7 +309,8 @@ public sealed class AudioEngine : IDisposable
         stopping = true;
         Exception? failure = null;
         try { asio?.Dispose(); } catch (Exception error) { failure = error; } finally { asio = null; }
-        try { Interlocked.Exchange(ref windowsOutput, null)?.Dispose(); } catch (Exception error) { failure ??= error; }
+        AsioOutputs = [DefaultOutput];
+        try { Interlocked.Exchange(ref output, new OutputRoute()).Windows?.Dispose(); } catch (Exception error) { failure ??= error; }
         try { Monitor?.Dispose(); } catch (Exception error) { failure ??= error; } finally { Monitor = null; }
         try { wasapi?.Dispose(); } catch (Exception error) { failure ??= error; } finally { wasapi = null; }
         ready.Set(); worker?.Join(); worker = null;

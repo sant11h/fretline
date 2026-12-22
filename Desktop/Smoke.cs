@@ -191,6 +191,21 @@ public partial class MainWindow
                         engine.Monitor is { Enabled: false, Failure: null }, "Gateway opens muted during capture");
                 }
                 Snapshot("monitor-asio", settings);
+                if (engine.AsioOutputs.Count >= 2)
+                {
+                    settings.Outputs.SelectedIndex = 1;
+                    Check(engine.OutputId == engine.AsioOutputs[1].DeviceId && profile.OutputId == engine.OutputId &&
+                        settings.OutputHint.Text.Contains("Direct ASIO") && engine.AsioLatencyMs > 0 &&
+                        engine.Monitor is { Enabled: false }, "Direct ASIO 3–4 selection and driver latency");
+                    settings.AudioTab.IsSelected = true;
+                    settings.Start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await Task.Delay(350);
+                    Check(Connected && engine.OutputId == profile.OutputId && settings.Outputs.SelectedIndex == 1 &&
+                        engine.Monitor is { Enabled: false }, "Reconnect on selected ASIO pair while muted");
+                    settings.MonitorTab.IsSelected = true;
+                    settings.Outputs.SelectedIndex = 0;
+                    Check(engine.OutputId == null && profile.OutputId == null, "Return to ASIO 1–2");
+                }
                 settings.AudioTab.IsSelected = true;
                 settings.Gate.Value = -30;
                 await Task.Delay(450);
