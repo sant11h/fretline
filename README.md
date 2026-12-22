@@ -12,13 +12,24 @@ An offline Windows instrument trainer. Start on a four-string bass and play thro
 4. In **Foundations → Open strings**, play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
 5. Under **Fretboard**, set the number of frets to match your instrument. The default is 24. The lesson selector in the top bar lists the exercises in each section.
 
-Use headphones for ear training. With ASIO active, references play through the first output pair. Otherwise they use Windows default playback. There is no software monitoring. Use the interface's direct monitor if you want to hear the bass.
+Use headphones for ear training. With ASIO active, references play through the first output pair. Otherwise they use Windows default playback.
 
 ### Configuration
 
 Open [Configuration → Display → Note names](docs/configuration.png). Choose **Letters** (the default) or **Solfège (fixed Do)** and select **Done**. The preview shows the current instrument’s open strings. A standard four-string bass reads **Mi1, La1, Re2, Sol2** in solfège. C is always Do, including when you transpose a lesson. Your preference is saved across sessions and instruments. Changing it preserves your current exercise and practice history.
 
 **Configuration → Audio** contains the input, channel, ASIO buffer and pluck threshold controls.
+
+### Hear your bass through Gateway
+
+1. Unplug any test cable between the headphone jack and an input. Connect your bass to an instrument input and your headphones to the interface. Start with the output levels down. On MiniFuse, turn Monitor Mix fully toward USB to avoid doubling the bass.
+2. Close the standalone amp app. In **Configuration → Audio**, choose the MiniFuse ASIO driver, set the physical channel and select **Apply and listen**. Check the tuner as you play. Try 64 frames for low latency, then 128 or 256 if the sound breaks up.
+3. Open [Configuration → Monitor](docs/monitor.png). Choose **Clean** for the original signal, or **Gateway → Open Gateway** to load a `.nam` amp model and a `.wav` cabinet impulse response in Gateway. Use the IR only if you need cabinet simulation. Close the editor when you're done.
+4. Select **Enable monitor** and raise the headphone level gradually while playing. **Done** returns to practice with the sound running. Use **Mute Gateway** or **Mute monitor** in the sidebar to silence it immediately. Reopen Configuration to edit the sound while monitoring.
+
+Software monitoring requires ASIO outputs 1–2. WASAPI can still capture and score. The monitor slider starts at −18 dB and leaves lesson tones and detection unchanged. Changing the sound source, reconnecting or reopening the app starts muted. Fretline saves your choice and volume with your profile, and stores the plug-in state in `%LOCALAPPDATA%\Fretline\gateway.state` on normal disconnect or exit. Keep the model and IR files in place.
+
+Gateway is optional. Install the Windows x64 [Gateway VST3](https://www.neuralampmodeler.com/gateway) in the default location `C:\Program Files\Common Files\VST3\Gateway.vst3`. Fretline ships without models, IRs or the plug-in itself.
 
 ### How to practice
 
@@ -51,6 +62,8 @@ dotnet run --project Desktop
 ```
 
 The script restores locked packages, runs the checks, publishes a self-contained app and smoke-tests that executable using a new isolated profile under `reports/`. The default build enumerates input devices without opening one. With the MiniFuse connected and free, `./Build.ps1 -MiniFuse` also tests live input without playing any tones.
+
+Add `-Gateway` to exercise the installed VST3, including editor attachment, processing and state restoration. The combined test keeps software monitoring muted on the physical device.
 
 - **Music** is a platform-independent .NET library. Add standard fretted tunings to `Instrument.Library` with a unique ID, display name, low-to-high open MIDI pitches and fret limit. For example, a drop-D bass uses `[26, 33, 38, 43]`. The current UI supports 17–24 frets on the included presets. The fingering search assumes ascending tuning and one semitone per fret. Check that new ranges cover the course's octave and inversion exercises.
 - **Course.Build** generates the lessons. Patterns specify semitone offsets and scale degrees. **Practice** evaluates attempts, reveals and review sets. Progress keys use the instrument ID, group, lesson title and optional key, so migrate saved keys if renaming lessons.

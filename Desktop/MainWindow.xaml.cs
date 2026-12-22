@@ -15,7 +15,7 @@ public partial class MainWindow : Window
 {
     readonly ProfileStore store;
     readonly Profile profile;
-    readonly AudioEngine engine = new();
+    readonly AudioEngine engine;
     readonly DispatcherTimer playback = new();
     readonly Dictionary<string, Button> nav = [];
     ConfigurationWindow? setup;
@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         store = new(smoke ?? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fretline"));
+        engine = new() { GatewayStateFile = store.GatewayStateFile };
         try { profile = store.Load(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { profile = new(); Warning.Text = ex.Message; }
         instrument = Instrument.Library.FirstOrDefault(i => i.Id == profile.InstrumentId) ?? Instrument.Library[0];
@@ -59,6 +60,7 @@ public partial class MainWindow : Window
             Dispatcher.InvokeAsync(() =>
             {
                 if (closed || !Connected || engine.Diagnostics?.SessionId != session) return;
+                setup?.CloseEditor();
                 Disconnect();
                 if (setup != null) setup.Failure(message);
                 else Status("Check audio input", message, 2);
@@ -67,6 +69,7 @@ public partial class MainWindow : Window
         loading = false;
         LoadLesson(profile.Lesson);
         Track.SizeChanged += (_, _) => Progress();
+        Closing += (_, _) => setup?.CloseEditor();
         Closed += (_, _) =>
         {
             closed = true;

@@ -110,6 +110,42 @@
      </StackPanel>
     </ScrollViewer>
    </TabItem>
+   <TabItem Header="Monitor" x:Name="MonitorTab">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="0,8,0,16" TextElement.Foreground="{StaticResource Ink}">
+      <TextBlock Text="Hear your instrument" FontSize="19" FontWeight="SemiBold"/>
+      <TextBlock Style="{StaticResource Body}" Margin="0,6,0,16" Text="Choose the sound you hear on ASIO outputs 1–2. Lessons and the tuner always use the clean input."/>
+      <RadioButton x:Name="Clean" GroupName="Sound" AutomationProperties.Name="Clean">
+       <StackPanel>
+        <TextBlock Text="Clean" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="Hear the input without effects." Style="{StaticResource Body}" Margin="0,3,0,0"/>
+       </StackPanel>
+      </RadioButton>
+      <RadioButton x:Name="Gateway" GroupName="Sound" Margin="0,9,0,0" AutomationProperties.Name="Gateway">
+       <StackPanel>
+        <TextBlock Text="Gateway" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="Load a .nam amp model and a .wav cabinet IR." Style="{StaticResource Body}" Margin="0,3,0,0"/>
+       </StackPanel>
+      </RadioButton>
+      <Border CornerRadius="10" Padding="16" Background="#F4F6F9" Margin="0,14,0,12">
+       <StackPanel>
+        <DockPanel>
+         <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource Rust}"/>
+         <TextBlock Text="Monitor volume" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Slider x:Name="Volume" Minimum="-60" Maximum="0" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,9,0,12" AutomationProperties.Name="Monitor volume"/>
+        <StackPanel Orientation="Horizontal">
+         <Button x:Name="MonitorSwitch" Style="{StaticResource Primary}" Click="ToggleMonitor"/>
+         <Button x:Name="EditorButton" Margin="8,0,0,0" Content="Open Gateway" Click="EditGateway"/>
+        </StackPanel>
+        <TextBlock x:Name="MonitorInfo" Style="{StaticResource Body}" FontSize="13" Margin="0,9,0,0"/>
+       </StackPanel>
+      </Border>
+      <TextBlock Style="{StaticResource Caption}" Text="BEFORE YOU LISTEN"/>
+      <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,5,0,0" Text="Remove any cable from output to input. Start with headphones at low volume. On MiniFuse, turn Monitor Mix to USB to avoid hearing the clean signal twice."/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
    <TabItem Header="Display" x:Name="DisplayTab">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <StackPanel Margin="0,8,0,16" TextElement.Foreground="{StaticResource Ink}">

@@ -140,6 +140,29 @@ public partial class MainWindow
             Check(profile.Audio.AttemptThresholdDb == db && db == -36, "Threshold preserved");
             Check(settings.Devices.Items.Count > 0 || !settings.Start.IsEnabled, "Audio device enumeration");
             log.Add($"Default input: {settings.Devices.SelectedItem}");
+            settings.MonitorTab.IsSelected = true;
+            settings.Clean.IsChecked = true;
+            settings.Volume.Value = -25;
+            Check(profile.MonitorDb == -25 && !profile.PreferGateway && !settings.MonitorSwitch.IsEnabled, "Offline monitoring controls");
+            settings.Gateway.IsChecked = true;
+            Check(profile.PreferGateway && !settings.EditorButton.IsEnabled, "Gateway preference");
+            Snapshot("monitor", settings);
+            if (Environment.GetCommandLineArgs().Contains("--gateway"))
+            {
+                using var monitor = new InstrumentMonitor(48000, 64, store.GatewayStateFile);
+                for (int i = 0; i < 2; i++)
+                {
+                    var editor = new GatewayWindow(monitor.LoadGateway()) { Owner = settings };
+                    try
+                    {
+                        editor.Open();
+                        await Task.Delay(350);
+                        Check(editor.IsVisible && editor.ActualWidth > 300 && editor.ActualHeight > 200, "Gateway editor attached");
+                    }
+                    finally { editor.Close(); }
+                }
+            }
+            settings.AudioTab.IsSelected = true;
             if (Environment.GetCommandLineArgs().Contains("--minifuse"))
             {
                 setup = settings;
@@ -148,11 +171,26 @@ public partial class MainWindow
                 settings.Start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 await Task.Delay(800);
                 Check(Connected && settings.Tuner.Text.Contains("dBFS"), "Live MiniFuse meter");
+                settings.MonitorTab.IsSelected = true;
+                settings.Volume.Value = -18;
+                Check(engine.Monitor is { Enabled: false } && settings.MonitorSwitch.IsEnabled == GatewayEffect.Installed,
+                    "ASIO monitoring starts muted");
+                if (Environment.GetCommandLineArgs().Contains("--gateway"))
+                {
+                    settings.EditorButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await Task.Delay(400);
+                    Check(settings.OwnedWindows.OfType<GatewayWindow>().Any(w => w.IsVisible) &&
+                        engine.Monitor is { Enabled: false, Failure: null }, "Gateway opens muted during capture");
+                }
+                Snapshot("monitor-asio", settings);
+                settings.AudioTab.IsSelected = true;
                 settings.Gate.Value = -30;
                 await Task.Delay(450);
                 Check(profile.Audio.AttemptThresholdDb == -30 && engine.Diagnostics?.DroppedPackets == 0, "Live threshold without drops");
                 settings.Stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Check(!Connected, "Closed MiniFuse");
+                Check(!Connected && settings.OwnedWindows.Count == 0 && !settings.MonitorSwitch.IsEnabled, "Closed MiniFuse and editor");
+                if (Environment.GetCommandLineArgs().Contains("--gateway"))
+                    Check(File.Exists(store.GatewayStateFile), "Saved Gateway state");
                 setup = null;
             }
             settings.Close();

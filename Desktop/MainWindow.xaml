@@ -23,6 +23,7 @@
       </StackPanel>
      </Border>
      <Button x:Name="Stats" Style="{StaticResource Flat}" HorizontalContentAlignment="Left" Foreground="#D8E2F0" Padding="12,10" Click="Statistics"/>
+     <Button x:Name="MonitorAction" Visibility="Collapsed" Style="{StaticResource Flat}" HorizontalContentAlignment="Left" Foreground="#D8E2F0" Padding="12,10" Click="MonitorClick"/>
      <Button x:Name="Setup" Style="{StaticResource Flat}" HorizontalContentAlignment="Left" Foreground="#D8E2F0" Padding="12,10" Click="Configure"/>
     </StackPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Groups"/></ScrollViewer>

@@ -20,6 +20,68 @@ internal static class Program
         Assert(fixedDo.Format("F♯2") == "Fa♯2" && fixedDo.Format("G♭♭") == "Sol♭♭", "Accidentals and octave");
         Assert(new NoteNames().Format("B♭1") == "B♭1", "Letter naming is default");
         Assert(fixedDo.Expand("A [B] to [C] step") == "A Si to Do step", "Only explicit pitches change");
+        using (var monitor = new InstrumentMonitor(48000, 256))
+        {
+            var input = Enumerable.Repeat(.4f, 256).ToArray();
+            float[] l = new float[256], r = new float[256];
+            float[] reference = [.2f, -.1f];
+            monitor.Render(input, l, r, reference);
+            Assert(!monitor.Enabled && l[0] == .2f && l[1] == -.1f && l.Skip(2).All(x => x == 0) &&
+                l.SequenceEqual(r), "Muted at start, reference still audible");
+            monitor.SetVolume(-6);
+            monitor.Enable(false);
+            monitor.Render(input, l, r, default);
+            Assert(l[0] < l[^1] && Math.Abs(l[^1] - .200475f) < .00001 && r.SequenceEqual(l), "Stereo gain ramp");
+            monitor.Render(input, l, r, reference);
+            Assert(Math.Abs(l[0] - l[2] - .2f) < .00001 && r.SequenceEqual(l) && input.All(x => x == .4f),
+                "Mix after volume, original input intact");
+            input[0] = float.NaN;
+            input[1] = -4;
+            input[2] = 4;
+            monitor.Render(input, l, r, default);
+            Assert(l[0] == 0 && l[1] == -1 && r[2] == 1, "Bounded monitor output");
+            monitor.Mute();
+            monitor.Render(input, l, r, default);
+            Assert(l.All(x => x == 0) && r.SequenceEqual(l), "Immediate mute clears both channels");
+        }
+
+        if (args.Contains("--gateway"))
+        {
+            var signal = ToneGenerator.Phrase(44100, 33);
+            float[] left = new float[64], right = new float[64];
+            var originalSignal = (float[])signal.Clone();
+            using (var monitor = new InstrumentMonitor(44100, 64))
+            {
+                monitor.SetVolume(-18);
+                monitor.Enable(true);
+                for (int start = 0; start + 64 <= signal.Length; start += 64)
+                    monitor.Render(signal.AsSpan(start, 64), left, right, default);
+                Assert(monitor.UsingGateway && signal.SequenceEqual(originalSignal) && monitor.Failure == null,
+                    "Gateway monitor keeps detection input clean");
+                monitor.Mute();
+                monitor.SetEditing(true);
+                monitor.Render(signal.AsSpan(0, 64), left, right, [.1f]);
+                Assert(monitor.Failure == null && left[0] == .1f && left.Skip(1).All(x => x == 0) && right.SequenceEqual(left), "Gateway mute");
+            }
+            byte[]? state = null;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                using var effect = new GatewayEffect(44100, 64, state);
+                Console.WriteLine(effect.Description);
+                double energy = 0;
+                for (int start = 0; start + 64 <= signal.Length; start += 64)
+                {
+                    effect.Process(signal.AsSpan(start, 64), left, right);
+                    for (int j = 0; j < 64; j++) energy += left[j] * left[j] + right[j] * right[j];
+                }
+                state = effect.SaveState();
+                Console.WriteLine($"Gateway pass {pass + 1}, output energy {energy}, state {state.Length} bytes");
+                Assert(double.IsFinite(energy) && energy > 0 && state.Length > 0, "Gateway processing");
+                using var view = effect.CreateView();
+                Console.WriteLine(view.GetSize());
+            }
+        }
+
         foreach (var instrument in Instrument.Library)
             for (int key = 0; key < 12; key++)
             {
@@ -136,7 +198,7 @@ internal static class Program
         Assert(tone.All(s => Math.Abs(s) < .3) && tone.Max() > .05, "Reference rendering");
         Console.WriteLine($"{checks} assertions passed");
 
-        if (args.Length == 2 && args[0] == "--device")
+        if (args.Length >= 2 && args[0] == "--device")
         {
             var list = AudioEngine.ListDevices();
             foreach (var device in list.Where(d => d.Label.Contains(args[1], StringComparison.OrdinalIgnoreCase))) Console.WriteLine(device);

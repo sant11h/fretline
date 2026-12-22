@@ -27,6 +27,12 @@ public partial class ConfigurationWindow : Window
         Gate.Value = profile.Audio.AttemptThresholdDb;
         Value.Text = $"{Gate.Value:F0} dBFS";
         Gate.ValueChanged += Adjust;
+        (profile.PreferGateway ? Gateway : Clean).IsChecked = true;
+        Clean.Checked += SelectSound;
+        Gateway.Checked += SelectSound;
+        Volume.Value = profile.MonitorDb;
+        Volume.ValueChanged += (_, _) => AdjustVolume();
+        Closing += (_, _) => CloseEditor();
         Update(false);
         try
         {
@@ -60,6 +66,8 @@ public partial class ConfigurationWindow : Window
     }
     public void ShowLevel(DetectionEvent e)
     {
+        if (engine.Monitor is { Failure: not null, Enabled: false } && MonitorSwitch.IsEnabled && profile.PreferGateway)
+            RefreshMonitor();
         Level.Value = Math.Max(-60, 20 * Math.Log10(Math.Max(e.Rms, .000001)));
         Tuner.Text = $"{Level.Value:F0} dBFS" + (e.Frame is { } p ?
             $"     {profile.Names.Pitch(p.Midi)}    {p.Frequency:F1} Hz    {p.Cents:+0;-0;0} cents" : "     Pluck a string");
@@ -73,6 +81,8 @@ public partial class ConfigurationWindow : Window
 
     void Update(bool applied)
     {
+        AdjustVolume();
+        RefreshMonitor();
         Stop.IsEnabled = engine.Diagnostics != null;
         Info.Text = engine.Diagnostics is { } d ? Diagnostics(d) : "Input disconnected";
         if (!applied) { Level.Value = -60; Tuner.Text = "Waiting for signal"; }
@@ -84,6 +94,7 @@ public partial class ConfigurationWindow : Window
         {
             var settings = new AudioSettings(device.DeviceId, Channels.SelectedIndex + 1,
                 Buffers.IsEnabled ? sizes[Buffers.SelectedIndex] : 0, AttemptThresholdDb: Gate.Value);
+            CloseEditor();
             engine.Open(settings);
             profile.Audio = settings;
             Update(true);
@@ -92,9 +103,78 @@ public partial class ConfigurationWindow : Window
     }
     void Disconnect(object sender, RoutedEventArgs e)
     {
-        try { engine.Close(); Update(false); }
+        try { CloseEditor(); engine.Close(); Update(false); }
         catch (Exception ex) { Failure(ex.Message); }
     }
-    public void Failure(string text) { Update(false); Info.Text = text; }
+    public void Failure(string text) { Update(false); AudioTab.IsSelected = true; Info.Text = text; }
+
+    GatewayWindow? editor;
+    public void CloseEditor() => editor?.Close();
+
+    void SelectSound(object sender, RoutedEventArgs e)
+    {
+        engine.Monitor?.Mute();
+        profile.PreferGateway = sender == Gateway;
+        if (!profile.PreferGateway) CloseEditor();
+        RefreshMonitor();
+    }
+
+    void AdjustVolume()
+    {
+        profile.MonitorDb = Volume.Value;
+        VolumeLabel.Text = $"{Volume.Value:F0} dB";
+        engine.Monitor?.SetVolume(Volume.Value);
+    }
+
+    void RefreshMonitor()
+    {
+        var monitor = engine.Monitor;
+        bool active = monitor?.Enabled == true;
+        bool amp = profile.PreferGateway;
+        bool missing = amp && !GatewayEffect.Installed;
+        bool failed = amp && monitor?.Failure != null;
+        MonitorSwitch.Content = active ? "Mute monitor" : "Enable monitor";
+        MonitorSwitch.IsEnabled = active || (monitor != null && !missing && !failed);
+        EditorButton.IsEnabled = monitor != null && amp && !missing && !failed;
+        MonitorInfo.Text = missing ? "Install the 64-bit Gateway VST3 or choose Clean." :
+            monitor == null ? "In Audio, select an ASIO device with stereo output and choose Apply and listen." :
+            failed ? $"Gateway muted. Reconnect the input to retry. {monitor.Failure}" :
+            $"{(active ? "On" : "Muted")}  ·  {engine.Diagnostics!.Device}  ·  Input {engine.Diagnostics.Channel} → 1–2";
+    }
+
+    void ToggleMonitor(object sender, RoutedEventArgs e)
+    {
+        if (engine.Monitor is not { } monitor) return;
+        try
+        {
+            if (monitor.Enabled) monitor.Mute();
+            else monitor.Enable(profile.PreferGateway);
+            RefreshMonitor();
+        }
+        catch (Exception error) { MonitorInfo.Text = error.Message; }
+    }
+
+    void EditGateway(object sender, RoutedEventArgs e)
+    {
+        if (editor != null) { editor.Activate(); return; }
+        if (engine.Monitor is not { } monitor) return;
+        try
+        {
+            editor = new GatewayWindow(monitor.LoadGateway()) { Owner = this };
+            editor.Closed += (_, _) =>
+            {
+                monitor.SetEditing(false);
+                editor = null;
+            };
+            monitor.SetEditing(true);
+            editor.Open();
+            RefreshMonitor();
+        }
+        catch (Exception error)
+        {
+            CloseEditor();
+            MonitorInfo.Text = error.Message;
+        }
+    }
     void Done(object sender, RoutedEventArgs e) => Close();
 }

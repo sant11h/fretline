@@ -18,6 +18,7 @@ public partial class MainWindow
     void Ready()
     {
         Arm();
+        RefreshMonitorAction();
         Connect.Content = Label(Connected ? "\uE71A" : "\uE720", Connected ? "Stop listening" : "Start listening");
         Connect.Background = Color(Connected ? "#116750" : "#192538");
         Connect.ToolTip = Connected ? $"{engine.Diagnostics?.Device}  ·  Input {engine.Diagnostics?.Channel}" : "Choose an input and play";
@@ -59,6 +60,8 @@ public partial class MainWindow
     {
         if (closed) return;
         if (setup != null) { setup.ShowLevel(e); return; }
+        if (engine.Monitor is { Failure: not null, Enabled: false } && monitorActive)
+            RefreshMonitorAction();
         if (playing || modal || epoch != e.Generation) return;
         Meter(e);
         if (e is not { Stable: true, Frame: { } p }) return;
@@ -108,11 +111,33 @@ public partial class MainWindow
         Ready();
     }
     void Configure(object sender, RoutedEventArgs e) => OpenSettings(null);
-    void OpenSettings(string? message)
+    bool monitorActive;
+    void RefreshMonitorAction()
+    {
+        var monitor = engine.Monitor;
+        MonitorAction.Visibility = Show(monitor != null);
+        monitorActive = monitor?.Enabled == true;
+        MonitorAction.Content = monitorActive
+            ? Label("\uE74F", monitor!.UsingGateway ? "Mute Gateway" : "Mute monitor")
+            : Label("\uE767", monitor?.Failure != null && profile.PreferGateway ? "Gateway muted" : "Monitor");
+    }
+
+    void MonitorClick(object sender, RoutedEventArgs e)
+    {
+        if (engine.Monitor is { Enabled: true } monitor)
+        {
+            monitor.Mute();
+            RefreshMonitorAction();
+        }
+        else OpenSettings(null, true);
+    }
+
+    void OpenSettings(string? message, bool monitor = false)
     {
         modal = true;
         var previousNames = Names;
         setup = new(engine, profile, message) { Owner = this };
+        if (monitor) setup.MonitorTab.IsSelected = true;
         setup.ShowDialog();
         setup = null;
         modal = false;

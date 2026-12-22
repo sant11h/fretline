@@ -16,6 +16,14 @@ A native C++ or Rust implementation could avoid managed garbage collection in DS
 4. Stable attempts go directly to the WPF dispatcher. Meter-only updates are throttled to about 30 per second. Changing prompts invalidates stale detections. The envelope latch survives pitch resets. References suppress scoring through the generated audio duration plus 230 ms for output and decay. Use headphones to reduce spill.
 5. ASIO defaults to the current driver buffer. A requested buffer change can affect other software. Fretline attempts to restore the previous setting on normal close, but forced termination can bypass cleanup. Try 64 frames on MiniFuse and increase it for dropouts. Windows capture uses the available shared device period.
 
+## ASIO monitoring
+
+The duplex callback queues the dry instrument for pitch analysis first. In the same block it sends the selected input to both sides of the clean monitor or through one Gateway VST3 instance. It applies a gain ramp, mixes reference samples separately and bounds the result on outputs 1–2. Monitoring never waits for a stable pitch. Processing must fit within the device buffer, so recheck the buffer size when loading a CPU-intensive model.
+
+The UI thread loads the optional VST3 and owns its editor. While the editor is open the processor can meter input even when muted. Muting discards both processed channels before mixing the lesson audio. A managed processing exception mutes the monitor and leaves the clean detector running. The plug-in runs in-process, so a native crash can still close Fretline. The editor closes before the driver stops, then Fretline saves the plug-in state and disposes it.
+
+Run `./Build.ps1 -Gateway -MiniFuse` with the installed plug-in and interface to exercise both paths. The automated tests render simulated input in memory and keep physical monitoring muted. During development, a separate offline check with Gateway 1.0.1 used a generated linear .nam model and a synthetic impulse response. Each affected the rendered signal and the saved state reproduced the same output energy. This does not measure the latency or CPU cost of a particular bass rig.
+
 ## Release verification
 
 The Windows x64 release built with no warnings or errors. Run `./Build.ps1 -MiniFuse` to reproduce the instrument-interface checks, or omit the option for software tests alone.
@@ -26,7 +34,7 @@ The Windows x64 release built with no warnings or errors. Run `./Build.ps1 -Mini
 | Time from onset to stable pitch in the sample stream | Mean 30.36 ms, 95th percentile 48.14 ms |
 | MiniFuse ASIO input 1 | 44.1 kHz, 256 frames, driver-reported input 7.30 ms, 68 updates and zero queue drops in 2.4 seconds |
 | MiniFuse WASAPI Input 1/2, channel 1 | 44.1 kHz, 68 updates and zero queue drops in 2.4 seconds |
-| Published WPF checks | 19 passed, including live ASIO meter, threshold change, disconnect, wrong octave, stale events, isolated progress, review, transposition and ear answer gating |
+| Published WPF checks | Includes live ASIO meter, muted Gateway editing, threshold change, disconnect, wrong octave, stale events, isolated progress, review, transposition and ear answer gating |
 
 The fixtures cover every semitone from MIDI 23 through 88, at 44.1 and 48 kHz, with sine, harmonic and noisy decaying harmonic signals. The mean spans the full bass and guitar range. Lower pitches generally need more history. Separate checks cover noise, silence, muted replucks, reference generation, queue overflow, 12 keys and all three tunings. The suite caught a secondary peak that was moving some attack timestamps later by up to 16 ms.
 

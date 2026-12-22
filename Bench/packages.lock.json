@@ -18,6 +18,23 @@
           "System.Numerics.Tensors": "9.0.0"
         }
       },
+      "NAudio.Midi": {
+        "type": "Transitive",
+        "resolved": "3.1.0",
+        "contentHash": "McIiQyY5o0Q3QlF5oRm+b0A8IE0SorA/9HvNi88bH3MdSnGp7cM/9sze/zqbS/9PFdKYVRZPtoLwqoAF4BgjeA==",
+        "dependencies": {
+          "NAudio.Core": "3.1.0"
+        }
+      },
+      "NAudio.Vst3": {
+        "type": "Transitive",
+        "resolved": "3.1.0",
+        "contentHash": "V4M9yAm+IeypwuxWCnMfJTk7Hd36uHY2eXjcA40RufS1vDSGCl9lDrAecbe+9/nBMtllhuG5qVNT/B8l+HJuxg==",
+        "dependencies": {
+          "NAudio.Core": "3.1.0",
+          "NAudio.Midi": "3.1.0"
+        }
+      },
       "NAudio.Wasapi": {
         "type": "Transitive",
         "resolved": "3.1.0",
@@ -40,6 +57,7 @@
         "type": "Project",
         "dependencies": {
           "NAudio.Asio": "[3.1.0, )",
+          "NAudio.Vst3": "[3.1.0, )",
           "NAudio.Wasapi": "[3.1.0, )",
           "NWaves": "[0.9.6, )"
         }

@@ -13,6 +13,8 @@ public sealed class Profile
     public Instrument Configure(Instrument model) =>
         model with { Frets = Math.Clamp(FretCounts.GetValueOrDefault(model.Id, model.Frets), 17, model.Frets) };
     public int Key { get; set; }
+    public double MonitorDb { get; set; } = -18;
+    public bool PreferGateway { get; set; } = GatewayEffect.Installed;
     public bool UseSolfege { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public NoteNames Names => new(UseSolfege);
@@ -33,6 +35,7 @@ public sealed class Profile
 
 public sealed class ProfileStore(string folder)
 {
+    public string GatewayStateFile { get; } = Path.Combine(folder, "gateway.state");
     readonly string file = Path.Combine(folder, "practice.json");
     public Profile Load()
     {

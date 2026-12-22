@@ -5,6 +5,8 @@ namespace Fretline.Audio;
 
 public sealed class AudioEngine : IDisposable
 {
+    public string? GatewayStateFile { get; init; }
+    public InstrumentMonitor? Monitor { get; private set; }
     AsioDevice? asio;
     WasapiRecorder? wasapi;
     Thread? worker;
@@ -86,19 +88,24 @@ public sealed class AudioEngine : IDisposable
             {
                 if (stopping) return;
                 double firstSampleMs = NativeClock.NowMs - Volatile.Read(ref driverInputLatencyMs);
-                ring.Write(block.GetInput(0), firstSampleMs, rate);
+                var input = block.GetInput(0);
+                ring.Write(input, firstSampleMs, rate);
+                ready.Set();
                 var playback = Volatile.Read(ref tone);
-                if (playback is not null)
+                int count = playback == null ? 0 : Math.Min(block.Frames, playback.Samples.Length - playback.Position);
+                ReadOnlySpan<float> reference = playback == null ? default : playback.Samples.AsSpan(playback.Position, count);
+                if (Monitor is { } monitor)
+                    monitor.Render(input, block.GetOutput(0), block.GetOutput(1), reference);
+                else if (block.OutputChannelCount > 0)
+                    reference.CopyTo(block.GetOutput(0));
+                if (playback != null)
                 {
-                    int count = Math.Min(block.Frames, playback.Samples.Length - playback.Position);
-                    for (int channel = 0; channel < Math.Min(2, block.OutputChannelCount); channel++)
-                        playback.Samples.AsSpan(playback.Position, count).CopyTo(block.GetOutput(channel));
                     playback.Position += count;
                     if (playback.Position == playback.Samples.Length) Interlocked.CompareExchange(ref tone, null, playback);
                 }
-                ready.Set();
             }
         });
+        if (caps.NbOutputChannels >= 2) Monitor = new(rate, asio.FramesPerBuffer, GatewayStateFile);
         Volatile.Write(ref driverInputLatencyMs, asio.InputLatencySamples * 1000d / rate);
         diagnostics = new("native-asio", settings.WindowSamples * 1000d / rate, 128000d / rate, rate,
             asio.FramesPerBuffer, driverInputLatencyMs, 0, name, settings.Channel, session);
@@ -228,6 +235,7 @@ public sealed class AudioEngine : IDisposable
         stopping = true;
         Exception? failure = null;
         try { asio?.Dispose(); } catch (Exception error) { failure = error; } finally { asio = null; }
+        try { Monitor?.Dispose(); } catch (Exception error) { failure ??= error; } finally { Monitor = null; }
         try { wasapi?.Dispose(); } catch (Exception error) { failure ??= error; } finally { wasapi = null; }
         ready.Set(); worker?.Join(); worker = null;
         tone = null; fallbackTone?.Dispose(); fallbackTone = null; lastDropped = 0;
