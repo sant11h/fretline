@@ -7,6 +7,8 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
     volatile Route route;
     volatile float volume = .125f;
     volatile GatewayEffect? gateway;
+    readonly object pluginGate = new();
+    GatewayEffect? renderedEffect;
     volatile Exception? fault;
     volatile bool editing;
     float gain;
@@ -34,6 +36,30 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
         return gateway;
     }
 
+    public byte[] CapturePreset()
+    {
+        if (editing) throw new InvalidOperationException("Close the Gateway editor before saving.");
+        var effect = LoadGateway();
+        lock (pluginGate) return effect.SaveState();
+    }
+
+    public void ApplyPreset(byte[] state, double db)
+    {
+        if (editing) throw new InvalidOperationException("Close the Gateway editor before changing presets.");
+        // Prepare the replacement on the UI thread while the old sound still plays.
+        var next = new GatewayEffect(sampleRate, frames, state);
+        GatewayEffect? old;
+        lock (pluginGate)
+        {
+            old = gateway;
+            gateway = next;
+            fault = null;
+            SetVolume(db);
+            if (Enabled) route = Route.Gateway;
+        }
+        old?.Dispose();
+    }
+
     public void SetEditing(bool value)
     {
         if (value && gateway == null) throw new InvalidOperationException("Load Gateway before editing.");
@@ -54,16 +80,29 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
     public void Render(ReadOnlySpan<float> input, Span<float> left, Span<float> right, ReadOnlySpan<float> reference)
     {
         var current = route;
+        float target = volume;
         inputPeak = Math.Max(inputPeak * decay, Peak(input));
         // Let the editor meter input and apply parameter changes while muted.
         // In that case both processed buffers are discarded before mixing.
         if (current == Route.Gateway || (current == Route.Muted && editing && fault == null))
         {
-            try { gateway!.Process(input, left, right); }
-            catch (Exception ex)
+            // Never wait for a preset snapshot on the driver thread.
+            if (!Monitor.TryEnter(pluginGate)) current = Route.Muted;
+            else
             {
-                fault = ex;
-                route = current = Route.Muted;
+                try
+                {
+                    var effect = gateway!;
+                    target = volume;
+                    if (effect != renderedEffect) { gain = 0; renderedEffect = effect; }
+                    effect.Process(input, left, right);
+                }
+                catch (Exception ex)
+                {
+                    fault = ex;
+                    route = current = Route.Muted;
+                }
+                finally { Monitor.Exit(pluginGate); }
             }
         }
         if (current == Route.Muted || route != current)
@@ -78,7 +117,6 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
         }
 
         float peak = 0;
-        float target = volume;
         float step = 1f / (.005f * sampleRate);
         for (int i = 0; i < input.Length; i++)
         {

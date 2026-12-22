@@ -60,6 +60,7 @@ public partial class MainWindow
     {
         if (closed) return;
         if (setup != null) { setup.ShowLevel(e); return; }
+        if (tuner != null) { if (e.Generation == epoch) tuner.Display(e.Frame); return; }
         if (engine.Monitor is { Failure: not null, Enabled: false } && monitorActive)
             RefreshMonitorAction();
         if (playing || modal || epoch != e.Generation) return;
@@ -154,6 +155,7 @@ public partial class MainWindow
         }
         setup.ShowDialog();
         setup = null;
+        RefreshPresets();
         modal = false;
         if (Names != previousNames)
         {

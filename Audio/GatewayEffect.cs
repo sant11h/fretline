@@ -2,7 +2,7 @@ using NAudio.Vst3;
 
 namespace Fretline.Audio;
 
-/// <summary>One instance for the life of an ASIO stream. Only Process runs on the audio thread.</summary>
+/// <summary>An instance of one Gateway sound. Only Process runs on the audio thread.</summary>
 public sealed class GatewayEffect : IDisposable
 {
     public static readonly string Bundle = Path.Combine(

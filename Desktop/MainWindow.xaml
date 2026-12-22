@@ -43,6 +43,18 @@
      </StackPanel>
     </DockPanel>
    </Border>
+   <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="30,9">
+    <DockPanel>
+     <Button x:Name="Tune" Content="Tuner" DockPanel.Dock="Right" Click="OpenTuner" MinWidth="102" Background="#EAF5F1" Foreground="#116750" BorderBrush="#C3E6D9"/>
+     <TextBlock Text="GATEWAY" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+     <Grid Width="246" Margin="0,0,9,0">
+      <ComboBox x:Name="SoundPicker" AutomationProperties.Name="Gateway preset" SelectionChanged="SwitchPreset" ToolTip="Load a saved Gateway amp, IR and monitor volume"/>
+      <TextBlock x:Name="SoundPlaceholder" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False" Foreground="{StaticResource Muted}"/>
+     </Grid>
+     <Button Content="Edit sound" Click="EditSound" Margin="0,0,8,0"/>
+     <Button x:Name="SaveSound" Content="Save preset" Click="ManagePresets" HorizontalAlignment="Left"/>
+    </DockPanel>
+   </Border>
    <ScrollViewer x:Name="LessonScroll" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,22,32,15" MaxWidth="1190">
      <DockPanel>
@@ -91,7 +103,7 @@
        </DockPanel>
        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,16">
         <DockPanel>
-         <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Click="Configure" ToolTip="Adjust input and pluck threshold" AutomationProperties.Name="Live tuner and input settings">
+         <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Click="OpenTuner" ToolTip="Open tuner" AutomationProperties.Name="Open tuner">
           <StackPanel Orientation="Horizontal">
            <StackPanel VerticalAlignment="Center" Margin="0,0,13,0">
             <TextBlock Text="INPUT" Style="{StaticResource Caption}" FontSize="10"/>

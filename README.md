@@ -38,6 +38,18 @@ For a headset with an AUX input on its wireless adapter, connect the interface h
 
 Gateway is optional. Install the Windows x64 [Gateway VST3](https://www.neuralampmodeler.com/gateway) in the default location `C:\Program Files\Common Files\VST3\Gateway.vst3`. Fretline ships without models, IRs or the plug-in itself.
 
+### Gateway presets
+
+With the interface connected, click **Edit sound** on the main screen, select **Gateway** and open the editor. Choose the amp and cabinet IR, set the monitor volume and click **Done**. Choose **Save preset**, give the sound a name and save it. Repeat for each sound. [The preset dialog](docs/presets.png) also lets you replace or delete a named sound. Changes in the editor leave saved presets intact until you explicitly replace one.
+
+Use the **Gateway** dropdown above the lesson to switch sounds. Switching restores the plug-in state and monitor volume, leaving the ASIO connection, output pair, mute and lesson progress alone. You can also select a preset before **Start listening**. The library lives in `%LOCALAPPDATA%\Fretline\gateway-presets.json`. Keep your original .nam and .wav files where Gateway can find them.
+
+### Tuning
+
+Open [Tuner](docs/tuner.png) above the lesson or click the live input meter. During practice it listens to the clean input and suspends scoring until you click **Done**. If disconnected, **Start tuner** opens a temporary input with monitoring muted. Closing the tuner releases that input.
+
+Pluck one open string. **Auto** tracks the nearest note. Select a string to lock its target even when you're more than a semitone away. The displayed pitch is what you played. Tune up when flat and down when sharp. The center turns green within five cents of the target. The tuner uses A4 at 440 Hz and follows the selected instrument and note naming.
+
 ### How to practice
 
 | Section | Play |

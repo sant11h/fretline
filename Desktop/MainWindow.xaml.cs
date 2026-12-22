@@ -44,6 +44,8 @@ public partial class MainWindow : Window
         InstrumentPicker.SelectedIndex = Array.IndexOf(Instrument.Library, instrument);
         profile.InstrumentId = instrument.Id;
         instrument = profile.Configure(instrument);
+        Tune.Content = Label("\uE9D9", "Tuner");
+        RefreshPresets();
         Setup.Content = Label("\uE713", "Configuration");
         Stats.Content = Label("\uE9D2", "Practice history");
         Again.Content = Label("\uE72C", "Restart");
@@ -60,6 +62,7 @@ public partial class MainWindow : Window
             Dispatcher.InvokeAsync(() =>
             {
                 if (closed || !Connected || engine.Diagnostics?.SessionId != session) return;
+                tuner?.Close();
                 setup?.CloseEditor();
                 Disconnect();
                 if (setup != null) setup.Failure(message);

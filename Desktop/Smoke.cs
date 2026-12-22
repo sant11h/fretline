@@ -72,6 +72,34 @@ public partial class MainWindow
             Directory.CreateDirectory(path);
             Check(profile.InstrumentId == "bass4" && run.Midi == 28, "Default bass");
             Snapshot("practice");
+            var tuneInteraction = Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = tuner ?? throw new Exception("Tuner did not open");
+                try
+                {
+                    Pluck(28);
+                    Check(dialog.Pitch.Text == "E1" && dialog.Direction.Text == "In tune" &&
+                        run.Take.Attempts == 0, "Tuning an open string never scores");
+                    ((Button)dialog.Targets.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    dialog.Display(new(33, 54.55, -14.2, 1, .25));
+                    Check(dialog.Direction.Text.Contains("Tune up"), "Flat string");
+                    dialog.Display(new(34, 58.27, 0, 1, .25));
+                    Check(dialog.Direction.Text.Contains("Tune down") && dialog.Reading.Text.Contains("100"),
+                        "Locked target measures across semitones");
+                    for (int i = 0; i < 6; i++) dialog.Display(null);
+                    Check(dialog.Pitch.Text == "—", "Clear stale readings");
+                }
+                finally { dialog.Close(); }
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Tune.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await tuneInteraction;
+            Check(!modal && run.Take.Index == 0, "Resume lesson after tuner");
+            var five = new TunerWindow(Instrument.Library[1], new NoteNames(true), "Test input", () => "") { Owner = this };
+            five.Show();
+            five.Display(new(23, 30.87, 0, 1, .2));
+            Check(five.Pitch.Text == "Si0" && five.Targets.Children.Count == 6, "Five-string solfège tuner");
+            Snapshot("tuner", five);
+            five.Close();
             int initial = epoch;
             Pluck(40);
             Check(run.Take.Index == 0 && Feedback.Text.Contains("E2"), "Wrong octave stays on prompt");
@@ -199,6 +227,49 @@ public partial class MainWindow
                 {
                     saved.StartMonitor(restored);
                     Check(restored.UsingGateway && restored.Enabled, "Start listening restores saved Gateway session");
+                    var state = restored.CapturePreset();
+                    var presets = store.Presets;
+                    presets.Save(new("Bright", -15, state), false);
+                    presets.Save(new("Warm", -21, state), false);
+                    var snapshot = new PresetLibrary(System.IO.Path.Combine(path, "gateway-presets.json")).Read();
+                    Check(snapshot.Length == 2 && snapshot[0].State.SequenceEqual(state) && snapshot[1].VolumeDb == -21,
+                        "Named Gateway states and levels survive reload");
+                    bool duplicate = false;
+                    try { presets.Save(new("bright", -13, state), false); }
+                    catch (InvalidOperationException) { duplicate = true; }
+                    Check(duplicate, "No accidental preset overwrite");
+                    presets.Save(new("Bright", -14, state), true);
+                    RefreshPresets();
+                    var before = run.Take.Attempts;
+                    SoundPicker.SelectedIndex = 0;
+                    Check(profile.MonitorDb == -14 && profile.PresetName == "Bright" &&
+                        File.ReadAllBytes(store.GatewayStateFile).SequenceEqual(state), "Main preset picker");
+                    SoundPicker.SelectedIndex = 1;
+                    Check(profile.MonitorDb == -21 && profile.PresetName == "Warm" &&
+                        run.Take.Attempts == before && store.Load().PresetName == "Warm", "Change sound without scoring");
+                    var form = new PresetWindow(presets, profile, CaptureSound) { Owner = this };
+                    form.Show();
+                    form.PresetName.Text = "New sound";
+                    Snapshot("presets", form);
+                    form.SavePreset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(presets.Read().Length == 3 && profile.PresetName == "New sound", "Save current preset dialog");
+                    presets.Remove("New sound");
+                    Check(presets.Read().Length == 2, "Delete just the chosen preset");
+                    profile.PresetName = null;
+                    RefreshPresets();
+                    var samples = ToneGenerator.Phrase(48000, 33);
+                    float[] left = new float[64], right = new float[64];
+                    foreach (var sound in snapshot)
+                    {
+                        restored.ApplyPreset(sound.State, sound.VolumeDb);
+                        for (int i = 0; i < 8192; i += 64)
+                            restored.Render(samples.AsSpan(i, 64), left, right, default);
+                        Check(restored.UsingGateway && restored.Failure == null && left.Any(x => x != 0),
+                            "Gateway renders after replacement");
+                    }
+                    restored.Mute();
+                    restored.ApplyPreset(state, -30);
+                    Check(!restored.Enabled, "Preset selection respects mute");
                 }
                 string badState = System.IO.Path.Combine(path, "unreadable.state");
                 File.WriteAllBytes(badState, [1, 2, 3]);
@@ -240,6 +311,17 @@ public partial class MainWindow
                     await Task.Delay(350);
                     Check(Connected && engine.OutputId == profile.OutputId && settings.Outputs.SelectedIndex == 1 &&
                         engine.Monitor is { Enabled: false }, "Reconnect on selected ASIO pair while muted");
+                    if (Environment.GetCommandLineArgs().Contains("--gateway"))
+                    {
+                        var session = engine.Diagnostics!.SessionId;
+                        SoundPicker.SelectedIndex = 0;
+                        SoundPicker.SelectedIndex = 1;
+                        await Task.Delay(250);
+                        Check(engine.Diagnostics?.SessionId == session && engine.Diagnostics.DroppedPackets == 0 &&
+                            engine.OutputId == engine.AsioOutputs[1].DeviceId && engine.Monitor is { Enabled: false } &&
+                            profile.MonitorDb == -21, "Live preset switch preserves ASIO session, route and mute");
+                        Snapshot("sound-selection");
+                    }
                     settings.MonitorTab.IsSelected = true;
                     settings.Outputs.SelectedIndex = 0;
                     Check(engine.OutputId == null && profile.OutputId == null, "Return to ASIO 1–2");
@@ -255,6 +337,22 @@ public partial class MainWindow
                 setup = null;
             }
             settings.Close();
+            if (Environment.GetCommandLineArgs().Contains("--minifuse"))
+            {
+                var standalone = Dispatcher.InvokeAsync(() =>
+                {
+                    var window = tuner ?? throw new Exception("Missing tuner");
+                    try
+                    {
+                        window.StartInput.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(Connected && engine.Monitor is { Enabled: false }, "Standalone tuner opens muted");
+                    }
+                    finally { window.Close(); }
+                }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                Tune.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await standalone;
+                Check(!Connected && !modal, "Standalone tuner releases input");
+            }
             File.WriteAllLines(System.IO.Path.Combine(path, "passed.txt"), log);
             Close();
         }

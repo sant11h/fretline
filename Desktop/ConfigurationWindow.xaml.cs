@@ -126,6 +126,7 @@ public partial class ConfigurationWindow : Window
     void SelectSound(object sender, RoutedEventArgs e)
     {
         engine.Monitor?.Mute();
+        profile.PresetName = null;
         profile.PreferGateway = sender == Gateway;
         if (!profile.PreferGateway) CloseEditor();
         RefreshMonitor();
@@ -133,6 +134,7 @@ public partial class ConfigurationWindow : Window
 
     void AdjustVolume()
     {
+        if (profile.MonitorDb != Volume.Value) profile.PresetName = null;
         profile.MonitorDb = Volume.Value;
         VolumeLabel.Text = $"{Volume.Value:F0} dB";
         engine.Monitor?.SetVolume(Volume.Value);
@@ -243,6 +245,7 @@ public partial class ConfigurationWindow : Window
             };
             monitor.SetEditing(true);
             editor.Open();
+            profile.PresetName = null;
             RefreshMonitor();
         }
         catch (Exception error)

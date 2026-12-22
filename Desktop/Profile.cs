@@ -13,6 +13,7 @@ public sealed class Profile
     public Instrument Configure(Instrument model) =>
         model with { Frets = Math.Clamp(FretCounts.GetValueOrDefault(model.Id, model.Frets), 17, model.Frets) };
     public int Key { get; set; }
+    public string? PresetName { get; set; }
     public string? OutputId { get; set; }
     public double MonitorDb { get; set; } = -18;
     public bool PreferGateway { get; set; } = GatewayEffect.Installed;
@@ -45,6 +46,7 @@ public sealed class Profile
 
 public sealed class ProfileStore(string folder)
 {
+    public PresetLibrary Presets { get; } = new(Path.Combine(folder, "gateway-presets.json"));
     public string GatewayStateFile { get; } = Path.Combine(folder, "gateway.state");
     readonly string file = Path.Combine(folder, "practice.json");
     public Profile Load()

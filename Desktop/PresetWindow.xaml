@@ -1,0 +1,28 @@
+<Window x:Class="Fretline.PresetWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Style="{StaticResource {x:Type Window}}" Title="Gateway presets" Width="465" SizeToContent="Height"
+ Background="White" WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+ <Border Background="White" Padding="26,20,26,24">
+ <StackPanel>
+  <TextBlock Text="Save Gateway preset" FontSize="24" FontWeight="Bold"/>
+  <TextBlock x:Name="Summary" Style="{StaticResource Body}" Margin="0,7,0,18"/>
+  <TextBlock Text="PRESET NAME" Style="{StaticResource Caption}"/>
+  <TextBox x:Name="PresetName" AutomationProperties.Name="Preset name" Padding="10,9" Margin="0,6,0,15"
+           BorderBrush="#ACBACA" TextChanged="NameChanged"/>
+  <TextBlock Text="SAVED PRESETS" Style="{StaticResource Caption}"/>
+  <ListBox x:Name="Saved" Height="126" Margin="0,6,0,0" BorderBrush="{StaticResource Line}"
+           SelectionChanged="SelectSaved" AutomationProperties.Name="Saved presets" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+   <ListBox.ItemContainerStyle>
+    <Style TargetType="ListBoxItem"><Setter Property="Padding" Value="8,6"/></Style>
+   </ListBox.ItemContainerStyle>
+  </ListBox>
+  <TextBlock x:Name="Notice" Style="{StaticResource Body}" FontSize="13" Margin="0,8,0,16"/>
+  <DockPanel>
+   <Button x:Name="DeletePreset" Content="Delete" Foreground="{StaticResource Rust}" Click="Delete" DockPanel.Dock="Left"/>
+   <Button x:Name="SavePreset" Style="{StaticResource Primary}" DockPanel.Dock="Right" IsDefault="True" Click="Commit"/>
+   <Button HorizontalAlignment="Right" Margin="0,0,8,0" IsCancel="True" Content="Cancel"/>
+  </DockPanel>
+ </StackPanel>
+ </Border>
+</Window>
