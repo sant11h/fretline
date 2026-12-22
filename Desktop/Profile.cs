@@ -16,6 +16,15 @@ public sealed class Profile
     public string? OutputId { get; set; }
     public double MonitorDb { get; set; } = -18;
     public bool PreferGateway { get; set; } = GatewayEffect.Installed;
+    public bool MonitorOnStart { get; set; } = true;
+
+    public void StartMonitor(InstrumentMonitor? monitor)
+    {
+        if (!MonitorOnStart || monitor == null) return;
+        monitor.SetVolume(MonitorDb);
+        monitor.Enable(PreferGateway);
+    }
+
     public bool UseSolfege { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public NoteNames Names => new(UseSolfege);

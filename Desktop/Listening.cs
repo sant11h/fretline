@@ -101,8 +101,18 @@ public partial class MainWindow
     {
         if (Connected) { Disconnect(); return; }
         if (profile.Audio.DeviceId == null) { Configure(sender, e); return; }
-        try { engine.Open(profile.Audio, profile.OutputId); Ready(); }
-        catch (Exception ex) { OpenSettings(ex.Message); }
+        try { engine.Open(profile.Audio, profile.OutputId); }
+        catch (Exception ex) { OpenSettings(ex.Message); return; }
+
+        // Only a deliberate Start listening restores monitoring. Ready also
+        // runs after each note and must never undo a manual mute.
+        try { profile.StartMonitor(engine.Monitor); }
+        catch (Exception ex)
+        {
+            OpenSettings($"Monitor muted. {ex.Message}", monitor: true);
+            return;
+        }
+        Ready();
     }
     void Disconnect()
     {
@@ -137,7 +147,11 @@ public partial class MainWindow
         modal = true;
         var previousNames = Names;
         setup = new(engine, profile, message) { Owner = this };
-        if (monitor) setup.MonitorTab.IsSelected = true;
+        if (monitor)
+        {
+            setup.MonitorTab.IsSelected = true;
+            if (message != null) setup.MonitorInfo.Text = message;
+        }
         setup.ShowDialog();
         setup = null;
         modal = false;

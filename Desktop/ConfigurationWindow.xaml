@@ -152,8 +152,10 @@
         <TextBlock x:Name="MonitorInfo" Style="{StaticResource Body}" FontSize="13" Margin="0,9,0,0"/>
        </StackPanel>
       </Border>
+      <CheckBox x:Name="MonitorOnStart" Content="Enable monitor when I click Start listening"
+                Margin="1,0,0,10" VerticalContentAlignment="Center" FontWeight="SemiBold" Cursor="Hand"/>
       <TextBlock Style="{StaticResource Caption}" Text="BEFORE YOU LISTEN"/>
-      <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,5,0,0" Text="Remove any loopback cable. Start with headphones low. On MiniFuse, turn Monitor Mix to USB. Test sound bypasses the amp and monitor volume."/>
+      <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,5,0,0" Text="Remove loopback cables. Start with headphones low. Set MiniFuse Mix to USB. Test sound bypasses the amp and monitor volume."/>
      </StackPanel>
     </ScrollViewer>
    </TabItem>

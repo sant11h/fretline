@@ -31,6 +31,9 @@ public partial class ConfigurationWindow : Window
         (profile.PreferGateway ? Gateway : Clean).IsChecked = true;
         Clean.Checked += SelectSound;
         Gateway.Checked += SelectSound;
+        MonitorOnStart.IsChecked = profile.MonitorOnStart;
+        MonitorOnStart.Checked += (_, _) => profile.MonitorOnStart = true;
+        MonitorOnStart.Unchecked += (_, _) => profile.MonitorOnStart = false;
         Volume.Value = profile.MonitorDb;
         Volume.ValueChanged += (_, _) => AdjustVolume();
         try { windowsOutputs = AudioEngine.ListOutputs(); }

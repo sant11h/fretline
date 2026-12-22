@@ -144,6 +144,26 @@ public partial class MainWindow
             settings.Clean.IsChecked = true;
             settings.Volume.Value = -25;
             Check(profile.MonitorDb == -25 && !profile.PreferGateway && !settings.MonitorSwitch.IsEnabled, "Offline monitoring controls");
+            Check(settings.MonitorOnStart.IsChecked == true, "Start listening enables monitoring by default");
+            settings.MonitorOnStart.IsChecked = false;
+            store.Save(profile);
+            using (var offline = new InstrumentMonitor(48000, 256))
+            {
+                store.Load().StartMonitor(offline);
+                Check(!offline.Enabled, "Monitor opt-out persists");
+                settings.MonitorOnStart.IsChecked = true;
+                store.Save(profile);
+                store.Load().StartMonitor(offline);
+                var samples = Enumerable.Repeat(.5f, 256).ToArray();
+                float[] left = new float[256], right = new float[256];
+                offline.Render(samples, left, right, default);
+                Check(offline.Enabled && !offline.UsingGateway &&
+                    Math.Abs(left[^1] - .5 * Math.Pow(10, -25 / 20d)) < .00001,
+                    "Start listening restores clean sound and saved gain");
+                offline.Mute();
+                offline.Render(samples, left, right, default);
+                Check(!offline.Enabled && left.All(x => x == 0), "Manual mute after automatic start");
+            }
             settings.Gateway.IsChecked = true;
             Check(profile.PreferGateway && !settings.EditorButton.IsEnabled, "Gateway preference");
             Check(!settings.TestOutput.IsEnabled && settings.Outputs.SelectedIndex == 0, "Default ASIO playback");
@@ -157,18 +177,36 @@ public partial class MainWindow
             Snapshot("monitor", settings);
             if (Environment.GetCommandLineArgs().Contains("--gateway"))
             {
-                using var monitor = new InstrumentMonitor(48000, 64, store.GatewayStateFile);
-                for (int i = 0; i < 2; i++)
+                using (var monitor = new InstrumentMonitor(48000, 64, store.GatewayStateFile))
                 {
-                    var editor = new GatewayWindow(monitor.LoadGateway()) { Owner = settings };
-                    try
+                    for (int i = 0; i < 2; i++)
                     {
-                        editor.Open();
-                        await Task.Delay(350);
-                        Check(editor.IsVisible && editor.ActualWidth > 300 && editor.ActualHeight > 200, "Gateway editor attached");
+                        var editor = new GatewayWindow(monitor.LoadGateway()) { Owner = settings };
+                        try
+                        {
+                            editor.Open();
+                            await Task.Delay(350);
+                            Check(editor.IsVisible && editor.ActualWidth > 300 && editor.ActualHeight > 200, "Gateway editor attached");
+                        }
+                        finally { editor.Close(); }
                     }
-                    finally { editor.Close(); }
                 }
+
+                store.Save(profile);
+                var saved = store.Load();
+                Check(File.Exists(store.GatewayStateFile), "Gateway state available for next start");
+                using (var restored = new InstrumentMonitor(48000, 64, store.GatewayStateFile))
+                {
+                    saved.StartMonitor(restored);
+                    Check(restored.UsingGateway && restored.Enabled, "Start listening restores saved Gateway session");
+                }
+                string badState = System.IO.Path.Combine(path, "unreadable.state");
+                File.WriteAllBytes(badState, [1, 2, 3]);
+                using var broken = new InstrumentMonitor(48000, 64, badState);
+                bool rejected = false;
+                try { saved.StartMonitor(broken); }
+                catch (InvalidOperationException) { rejected = true; }
+                Check(rejected && !broken.Enabled, "Failed Gateway restore stays muted");
             }
             settings.AudioTab.IsSelected = true;
             if (Environment.GetCommandLineArgs().Contains("--minifuse"))
