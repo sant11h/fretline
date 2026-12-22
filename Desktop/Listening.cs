@@ -22,7 +22,16 @@ public partial class MainWindow
         RefreshMonitorAction();
         BeginRound.IsEnabled = Connected && !modal;
         Connect.Content = Label(Connected ? "\uE71A" : "\uE720", Connected ? "Stop listening" : "Start listening");
-        Connect.Background = Color(Connected ? "#116750" : "#192538");
+        if (Connected)
+        {
+            Connect.Background = Color("#116750");
+            Connect.Foreground = Color("#FFFFFF");
+        }
+        else
+        {
+            Connect.ClearValue(Button.BackgroundProperty);
+            Connect.ClearValue(Button.ForegroundProperty);
+        }
         Connect.ToolTip = Connected ? $"{engine.Diagnostics?.Device}  ·  Input {engine.Diagnostics?.Channel}" : "Choose an input and play";
         if (!Connected) Meter(null);
         if (playing) Status("Listen first", "Scoring pauses during playback.");
@@ -51,8 +60,10 @@ public partial class MainWindow
     {
         Feedback.Text = title;
         Detail.Text = body;
-        StatusDisc.Background = Color(state switch { 1 => "#DBF6EB", 2 => "#FFEADF", _ => "#EAF0F6" });
-        StatusIcon.Foreground = Color(state switch { 1 => "#087657", 2 => "#C04C21", _ => "#526680" });
+        StatusDisc.SetResourceReference(Border.BackgroundProperty,
+            state switch { 1 => "GoodSurface", 2 => "WarmSurface", _ => "QuietSurface" });
+        StatusIcon.SetResourceReference(TextBlock.ForegroundProperty,
+            state switch { 1 => "Good", 2 => "Rust", _ => "Muted" });
         StatusIcon.Text = state switch { 1 => "\uE73E", 2 => "\uE7BA", _ => playing ? "\uE767" : "\uE720" };
     }
 
@@ -62,8 +73,9 @@ public partial class MainWindow
         for (int i = 0; i < Bars.Children.Count; i++)
         {
             double mark = -60 + (i + .5) * 60 / Bars.Children.Count;
-            ((Rectangle)Bars.Children[i]).Fill = Color(db < mark ? "#DEE5EE" : mark >= -3 ? "#DA5524" :
-                mark < profile.Audio.AttemptThresholdDb ? "#91A3B8" : "#0AA47A");
+            var bar = (Rectangle)Bars.Children[i];
+            if (db < mark) bar.ClearValue(Shape.FillProperty);
+            else bar.Fill = Color(mark >= -3 ? "#DA5524" : mark < profile.Audio.AttemptThresholdDb ? "#91A3B8" : "#0AA47A");
         }
         Detected.Text = input?.Frame is { } f ? Names.Pitch(f.Midi) : "—";
         Cents.Text = input?.Frame is { } note ? $"{note.Cents:+0;-0;0} cents" : Connected ? $"{Math.Max(-60, db):F0} dBFS" : "Input off";

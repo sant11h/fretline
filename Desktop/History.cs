@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using static Fretline.Paint;
 
 namespace Fretline;
 
@@ -40,7 +39,7 @@ public partial class MainWindow
             panel.Children.Add(new TextBlock { Text = unit.DisplayTitle(Names) + (unit.Transposable ? $" in {Names.Format(Music.Notes.Keys[key])}" : ""), FontSize = 16 });
             panel.Children.Add(new TextBlock
             {
-                Foreground = Color("#59697E"),
+                Style = (Style)FindResource("Body"),
                 Margin = new(0, 5, 0, 0),
                 Text = $"{r.Correct}/{r.Played} correct   ·   {r.Completions} complete" +
                     (unit.Speed != null ? $"   ·   Best on time {r.BestOnTime}/{unit.Steps.Length}" :

@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         engine = new() { GatewayStateFile = store.GatewayStateFile };
         try { profile = store.Load(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { profile = new(); Warning.Text = ex.Message; }
+        ((App)Application.Current).ChooseTheme(profile.Theme);
         instrument = Instrument.Library.FirstOrDefault(i => i.Id == profile.InstrumentId) ?? Instrument.Library[0];
         loading = true;
         InstrumentPicker.ItemsSource = Instrument.Library.Select(i => i.Name);
@@ -327,8 +328,6 @@ public partial class MainWindow : Window
             string text = hidden ? "?" : NoteName(t) + Octave(t);
             var cell = new Border
             {
-                BorderBrush = Color(tricky ? "#EDBE8F" : current ? "#ED7343" : done ? "#A7DBCA" : "#DCE2E9"),
-                Background = Color(tricky ? "#FFF4E4" : current ? "#FFF0E7" : done ? "#E0F5EB" : "#FFFFFF"),
                 BorderThickness = new(current ? 2 : 1),
                 MinWidth = 52,
                 Height = 44,
@@ -340,10 +339,12 @@ public partial class MainWindow : Window
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Margin = new(8, 0, 8, 0),
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = Color(tricky || current ? "#BA3D16" : done ? "#116049" : "#576477")
+                    FontWeight = FontWeights.SemiBold
                 }
             };
+            cell.SetResourceReference(Border.BorderBrushProperty, tricky ? "ReviewLine" : current ? "WarmLine" : done ? "GoodLine" : "Line");
+            cell.SetResourceReference(Border.BackgroundProperty, tricky ? "ReviewFill" : current ? "WarmSurface" : done ? "GoodSurface" : "Surface");
+            ((TextBlock)cell.Child).SetResourceReference(TextBlock.ForegroundProperty, tricky || current ? "Rust" : done ? "Good" : "Muted");
             if (done || (!lesson.Ear && !lesson.Recall)) cell.ToolTip = Location(t.Place) + "   ·   " + t.Role;
             if (tricky) cell.ToolTip = Location(t.Place) + "   ·   " +
                 (run.Take.Misses.Contains(i) ? "Missed first try" : run.Take.Reveals.Contains(i) ? "Hint used" : "Over time");

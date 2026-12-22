@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Fretline.Audio;
 using Fretline.Music;
-using static Fretline.Paint;
 
 namespace Fretline;
 
@@ -46,13 +45,13 @@ public partial class MainWindow
             {
                 Content = locked ? Label("\uE72E", name) : i < unlockedString ? "✓ " + name : name,
                 Padding = new(8, 7, 8, 7), Margin = new(0, 0, 4, 0), MinWidth = 39,
-                Background = Color(active ? "#FFEFE6" : "#FFFFFF"),
-                Foreground = Color(active ? "#B73B13" : i < unlockedString ? "#116750" : "#192538"),
-                BorderBrush = Color(active ? "#EB8058" : "#DDE4EC"),
                 IsEnabled = !locked,
                 ToolTip = locked ? $"Pass the {Names.Format(instrument.StringLabel(i - 1))} string speed check to unlock"
                     : i == instrument.Open.Length ? "Mixed practice" : $"Practice the {name} string"
             };
+            button.SetResourceReference(Button.BackgroundProperty, active ? "WarmSurface" : "Surface");
+            button.SetResourceReference(Button.ForegroundProperty, active ? "Rust" : i < unlockedString ? "Good" : "Ink");
+            button.SetResourceReference(Button.BorderBrushProperty, active ? "WarmLine" : "Line");
             ToolTipService.SetShowOnDisabled(button, true);
             button.Click += (_, _) =>
             {
@@ -119,6 +118,6 @@ public partial class MainWindow
             : seconds <= 0 ? "Keep trying" : $"{seconds:F1} s left";
         Remaining.Visibility = Show(!run.Finished);
         Remaining.Value = Math.Clamp(seconds / goal.Seconds, 0, 1);
-        Remaining.Foreground = Color(seconds < 1 ? "#C24418" : "#116750");
+        Remaining.Foreground = (System.Windows.Media.Brush)FindResource(seconds < 1 ? "Rust" : "Good");
     }
 }

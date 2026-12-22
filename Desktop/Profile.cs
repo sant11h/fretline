@@ -26,6 +26,7 @@ public sealed class Profile
         monitor.Enable(PreferGateway);
     }
 
+    public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public bool UseSolfege { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public NoteNames Names => new(UseSolfege);
@@ -79,6 +80,7 @@ public sealed class ProfileStore(string folder)
                 if (p is { FretCounts: not null, Seeds: not null, Audio: not null, History: not null, Key: >= 0 and < 12 } &&
                     p.History.Values.All(r => r?.Take is { Misses: not null, Reveals: not null, Late: not null }))
                 {
+                    if (!Enum.IsDefined(p.Theme)) p.Theme = ThemeChoice.System;
                     p.UpgradeFoundations();
                     return p;
                 }

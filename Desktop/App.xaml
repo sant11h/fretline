@@ -2,34 +2,43 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <Application.Resources>
-  <SolidColorBrush x:Key="Ink" Color="#192538"/>
-  <SolidColorBrush x:Key="Muted" Color="#59697E"/>
-  <SolidColorBrush x:Key="Line" Color="#DFE5EC"/>
   <SolidColorBrush x:Key="Orange" Color="#F97647"/>
-  <SolidColorBrush x:Key="Rust" Color="#C24418"/>
   <Style TargetType="Window">
    <Setter Property="FontFamily" Value="Segoe UI"/>
    <Setter Property="FontSize" Value="14"/>
-   <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-   <Setter Property="Background" Value="#F4F6F9"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="Background" Value="{DynamicResource Page}"/>
    <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
    <Setter Property="UseLayoutRounding" Value="True"/>
   </Style>
   <Style x:Key="Caption" TargetType="TextBlock">
    <Setter Property="FontSize" Value="11"/>
    <Setter Property="FontWeight" Value="Bold"/>
-   <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
   </Style>
   <Style x:Key="Body" TargetType="TextBlock">
-   <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
    <Setter Property="TextWrapping" Value="Wrap"/>
    <Setter Property="LineHeight" Value="22"/>
   </Style>
+  <Style TargetType="ProgressBar">
+   <Setter Property="Background" Value="{DynamicResource TrackFill}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ProgressBar">
+      <Grid x:Name="PART_Track">
+       <Border Background="{TemplateBinding Background}" CornerRadius="3"/>
+       <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" CornerRadius="3"/>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style TargetType="Button">
-   <Setter Property="Background" Value="White"/>
-   <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+   <Setter Property="Background" Value="{DynamicResource Surface}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="14,8"/>
    <Setter Property="Cursor" Value="Hand"/>
@@ -52,8 +61,8 @@
    </Setter>
   </Style>
   <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource {x:Type Button}}">
-   <Setter Property="Background" Value="{StaticResource Ink}"/>
-   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Background" Value="{DynamicResource Action}"/>
+   <Setter Property="Foreground" Value="{DynamicResource ActionText}"/>
    <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Padding" Value="18,11"/>
   </Style>
@@ -65,20 +74,20 @@
   <Style TargetType="ComboBox">
    <Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="FontSize" Value="14"/>
-   <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-   <Setter Property="Background" Value="White"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="Background" Value="{DynamicResource Surface}"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="ComboBox">
       <Grid>
-       <ToggleButton Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+       <ToggleButton Style="{x:Null}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
         <ToggleButton.Template>
          <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="Box" CornerRadius="8" Background="White" BorderThickness="1" BorderBrush="{StaticResource Line}">
-           <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12" Data="M0,0 L4,4 8,0" Stroke="#536073" StrokeThickness="1.6"/>
+          <Border x:Name="Box" CornerRadius="8" Background="{DynamicResource Surface}" BorderThickness="1" BorderBrush="{DynamicResource Line}">
+           <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12" Data="M0,0 L4,4 8,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.6"/>
           </Border>
           <ControlTemplate.Triggers>
-           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#F4F6F9"/></Trigger>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource Page}"/></Trigger>
            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Orange}"/></Trigger>
           </ControlTemplate.Triggers>
          </ControlTemplate>
@@ -86,7 +95,7 @@
        </ToggleButton>
        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,9,34,9"/>
        <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
-        <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="4"
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4"
          MaxHeight="410" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}">
          <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
         </Border>
@@ -100,8 +109,27 @@
    </Setter>
   </Style>
   <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Padding" Value="10,7"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBoxItem">
+      <Border x:Name="Item" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+       <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsSelected" Value="True">
+        <Setter TargetName="Item" Property="Background" Value="{DynamicResource WarmSurface}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Rust}"/>
+       </Trigger>
+       <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="Item" Property="Background" Value="{DynamicResource QuietSurface}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
   </Style>
  </Application.Resources>
 </Application>

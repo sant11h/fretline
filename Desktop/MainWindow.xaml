@@ -1,9 +1,9 @@
 <Window x:Class="Fretline.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Fretline"
  Style="{StaticResource {x:Type Window}}" Title="Fretline" Width="1260" Height="899" MinWidth="1000" MinHeight="650" WindowStartupLocation="CenterScreen">
- <Grid Background="#F4F6F9">
+ <Grid Background="{DynamicResource Page}">
   <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <Border Background="#151F30">
+  <Border Background="{DynamicResource Sidebar}">
    <DockPanel Margin="16,0">
     <StackPanel DockPanel.Dock="Top">
      <StackPanel Orientation="Horizontal" Margin="12,25,0,36">
@@ -30,7 +30,7 @@
    </DockPanel>
   </Border>
   <DockPanel Grid.Column="1">
-   <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="30,15">
+   <Border DockPanel.Dock="Top" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="30,15">
     <DockPanel>
      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
       <ComboBox x:Name="InstrumentPicker" MinWidth="157" SelectionChanged="ChangeInstrument" ToolTip="Choose your instrument" AutomationProperties.Name="Instrument"/>
@@ -43,13 +43,13 @@
      </StackPanel>
     </DockPanel>
    </Border>
-   <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="30,9">
+   <Border DockPanel.Dock="Top" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="30,9">
     <DockPanel>
-     <Button x:Name="Tune" Content="Tuner" DockPanel.Dock="Right" Click="OpenTuner" MinWidth="102" Background="#EAF5F1" Foreground="#116750" BorderBrush="#C3E6D9"/>
+     <Button x:Name="Tune" Content="Tuner" DockPanel.Dock="Right" Click="OpenTuner" MinWidth="102" Background="{DynamicResource GoodSurface}" Foreground="{DynamicResource Good}" BorderBrush="{DynamicResource GoodLine}"/>
      <TextBlock Text="GATEWAY" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,14,0"/>
      <Grid Width="246" Margin="0,0,9,0">
       <ComboBox x:Name="SoundPicker" AutomationProperties.Name="Gateway preset" SelectionChanged="SwitchPreset" ToolTip="Load a saved Gateway amp, IR and monitor volume"/>
-      <TextBlock x:Name="SoundPlaceholder" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False" Foreground="{StaticResource Muted}"/>
+      <TextBlock x:Name="SoundPlaceholder" VerticalAlignment="Center" Margin="14,0,32,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
      </Grid>
      <Button Content="Edit sound" Click="EditSound" Margin="0,0,8,0"/>
      <Button x:Name="SaveSound" Content="Save preset" Click="ManagePresets" HorizontalAlignment="Left"/>
@@ -62,26 +62,26 @@
        <StackPanel x:Name="StringPath" Orientation="Horizontal" Margin="0,0,13,0"/>
        <ComboBox x:Name="Frets" Width="118" Margin="0,0,14,0" ToolTip="Number of frets on this instrument" AutomationProperties.Name="Number of frets" SelectionChanged="ChangeFrets"/>
        <StackPanel x:Name="KeyArea" Orientation="Horizontal" Margin="0,0,18,0">
-        <TextBlock Text="Key" Margin="0,0,9,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontWeight="SemiBold"/>
+        <TextBlock Text="Key" Margin="0,0,9,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
         <ComboBox x:Name="Keys" Width="83" SelectionChanged="ChangeKey" AutomationProperties.Name="Key"/>
        </StackPanel>
-       <Button x:Name="Prev" Click="Previous" Padding="12,11" ToolTip="Previous lesson" AutomationProperties.Name="Previous lesson"><Path Data="M6 0 L0 6 6 12" Stroke="{StaticResource Ink}" StrokeThickness="1.7"/></Button>
-       <Button x:Name="Next" Click="Advance" Padding="12,11" Margin="7,0,0,0" ToolTip="Next lesson" AutomationProperties.Name="Next lesson"><Path Data="M0 0 L6 6 0 12" Stroke="{StaticResource Ink}" StrokeThickness="1.7"/></Button>
+       <Button x:Name="Prev" Click="Previous" Padding="12,11" ToolTip="Previous lesson" AutomationProperties.Name="Previous lesson"><Path Data="M6 0 L0 6 6 12" Stroke="{DynamicResource Ink}" StrokeThickness="1.7"/></Button>
+       <Button x:Name="Next" Click="Advance" Padding="12,11" Margin="7,0,0,0" ToolTip="Next lesson" AutomationProperties.Name="Next lesson"><Path Data="M0 0 L6 6 0 12" Stroke="{DynamicResource Ink}" StrokeThickness="1.7"/></Button>
       </StackPanel>
       <StackPanel>
-       <TextBlock x:Name="Counter" Style="{StaticResource Caption}" Foreground="{StaticResource Rust}"/>
+       <TextBlock x:Name="Counter" Style="{StaticResource Caption}" Foreground="{DynamicResource Rust}"/>
        <TextBlock x:Name="TitleText" FontSize="32" FontWeight="Bold" TextWrapping="Wrap"/>
       </StackPanel>
      </DockPanel>
      <TextBlock x:Name="Guide" Style="{StaticResource Body}" FontSize="15" LineHeight="23" Margin="0,6,0,20"/>
-     <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15">
+     <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="15">
       <StackPanel>
        <DockPanel Margin="22,12,22,14" MinHeight="84">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
          <StackPanel x:Name="Pace" Margin="0,0,15,0" VerticalAlignment="Center" MinWidth="138">
           <TextBlock x:Name="SpeedScore" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-          <TextBlock x:Name="TimeLeft" Foreground="{StaticResource Muted}" FontSize="13" HorizontalAlignment="Right"/>
-          <ProgressBar x:Name="Remaining" Height="5" Margin="0,5,0,0" BorderThickness="0" Maximum="1" Foreground="#116750" Background="#E5EBF2"/>
+          <TextBlock x:Name="TimeLeft" Foreground="{DynamicResource Muted}" FontSize="13" HorizontalAlignment="Right"/>
+          <ProgressBar x:Name="Remaining" Height="5" Margin="0,5,0,0" Maximum="1" Foreground="{DynamicResource Good}"/>
          </StackPanel>
          <Button x:Name="Retry" Click="Restart" Style="{StaticResource Primary}" Content="Retry speed check"/>
          <Button x:Name="Continue" Click="Advance" Style="{StaticResource Primary}" Content="Next lesson  →"/>
@@ -90,7 +90,7 @@
          <Button x:Name="Hear" Click="Listen"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-         <TextBlock x:Name="Note" FontSize="52" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource Rust}"/>
+         <TextBlock x:Name="Note" FontSize="52" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource Rust}"/>
          <StackPanel Margin="19,0,0,0" VerticalAlignment="Center">
           <TextBlock x:Name="Role" Style="{StaticResource Caption}" Margin="0,0,0,4"/>
           <TextBlock x:Name="Position" FontSize="19" FontWeight="SemiBold"/>
@@ -104,23 +104,27 @@
         <Button DockPanel.Dock="Right" x:Name="Labels" Style="{StaticResource Flat}" Click="ShowLabels"/>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
          <Ellipse x:Name="TargetDot" Width="10" Height="10" Fill="{StaticResource Orange}"/>
-         <TextBlock x:Name="TargetLabel" Text="Target" FontSize="13" Margin="7,0,15,0" Foreground="{StaticResource Muted}"/>
+         <TextBlock x:Name="TargetLabel" Text="Target" FontSize="13" Margin="7,0,15,0" Foreground="{DynamicResource Muted}"/>
          <Ellipse x:Name="ShapeDot" Width="10" Height="10" Fill="#309B86"/>
-         <TextBlock x:Name="ShapeLabel" Text="Pattern" FontSize="13" Margin="7,0,15,0" Foreground="{StaticResource Muted}"/>
-         <TextBlock x:Name="Explore" Text="Select a fret to hear it" FontSize="13" Foreground="{StaticResource Muted}"/>
+         <TextBlock x:Name="ShapeLabel" Text="Pattern" FontSize="13" Margin="7,0,15,0" Foreground="{DynamicResource Muted}"/>
+         <TextBlock x:Name="Explore" Text="Select a fret to hear it" FontSize="13" Foreground="{DynamicResource Muted}"/>
         </StackPanel>
        </DockPanel>
-       <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,16">
+       <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="22,16">
         <DockPanel>
          <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Click="OpenTuner" ToolTip="Open tuner" AutomationProperties.Name="Open tuner">
           <StackPanel Orientation="Horizontal">
            <StackPanel VerticalAlignment="Center" Margin="0,0,13,0">
             <TextBlock Text="INPUT" Style="{StaticResource Caption}" FontSize="10"/>
-            <StackPanel x:Name="Bars" Orientation="Horizontal" Height="10" Margin="0,4,0,0"/>
+            <StackPanel x:Name="Bars" Orientation="Horizontal" Height="10" Margin="0,4,0,0">
+             <StackPanel.Resources>
+              <Style TargetType="Rectangle"><Setter Property="Fill" Value="{DynamicResource TrackFill}"/></Style>
+             </StackPanel.Resources>
+            </StackPanel>
            </StackPanel>
            <StackPanel MinWidth="83" VerticalAlignment="Center">
             <TextBlock x:Name="Detected" FontSize="17" FontWeight="Bold" TextAlignment="Center"/>
-            <TextBlock x:Name="Cents" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/>
+            <TextBlock x:Name="Cents" Foreground="{DynamicResource Muted}" FontSize="12" TextAlignment="Center"/>
            </StackPanel>
           </StackPanel>
          </Button>
@@ -129,7 +133,7 @@
          </Border>
          <StackPanel Margin="13,0" VerticalAlignment="Center">
           <TextBlock x:Name="Feedback" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock x:Name="Detail" Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
+          <TextBlock x:Name="Detail" Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
          </StackPanel>
         </DockPanel>
        </Border>
@@ -139,13 +143,13 @@
       <Button x:Name="Again" Style="{StaticResource Flat}" DockPanel.Dock="Right" Click="Restart"/>
       <Button x:Name="Demo" Click="Demonstrate" Style="{StaticResource Flat}" DockPanel.Dock="Right" Margin="0,0,10,0"/>
       <TextBlock Text="Practice sequence" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/>
-      <TextBlock x:Name="StepNumber" Margin="12,0,0,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+      <TextBlock x:Name="StepNumber" Margin="12,0,0,0" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
      </DockPanel>
      <WrapPanel x:Name="Sequence"/>
      <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
       <Button x:Name="Review" Click="RepeatMisses" Margin="0,0,10,0" Content="Review tricky notes"/>
      </StackPanel>
-     <TextBlock x:Name="Warning" TextWrapping="Wrap" Foreground="{StaticResource Rust}"/>
+     <TextBlock x:Name="Warning" TextWrapping="Wrap" Foreground="{DynamicResource Rust}"/>
     </StackPanel>
    </ScrollViewer>
   </DockPanel>

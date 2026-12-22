@@ -72,6 +72,45 @@ public partial class MainWindow
             Directory.CreateDirectory(path);
             Check(profile.InstrumentId == "bass4" && run.Midi == 28, "Default bass");
             Snapshot("practice");
+            var app = (App)Application.Current;
+            var original = run;
+            var themeWindow = new ConfigurationWindow(engine, profile, null) { Owner = this };
+            themeWindow.Show();
+            themeWindow.DisplayTab.IsSelected = true;
+            themeWindow.UpdateLayout();
+            var theme = themeWindow.ThemePicker;
+            var selectedStep = (Border)Sequence.Children[0];
+            bool MatchesTheme(bool dark)
+            {
+                bool DarkBrush(Brush brush) => ((SolidColorBrush)brush).Color.R < 128;
+                return DarkBrush(themeWindow.Background) == dark && DarkBrush(Background) == dark
+                    && DarkBrush(TitleText.Foreground) != dark && DarkBrush(selectedStep.Background) == dark;
+            }
+            Check(theme.SelectedItem is ThemeChoice.System && store.Load().Theme == ThemeChoice.System, "Default theme follows Windows");
+            app.ApplyTheme(true);
+            Check(MatchesTheme(true), "Windows dark theme reaches open windows and sequence");
+            app.ApplyTheme(false);
+            Check(MatchesTheme(false), "Windows light theme changes live");
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            theme.IsDropDownOpen = true;
+            theme.UpdateLayout();
+            Check(theme.Items.Count == 3 && theme.IsDropDownOpen, "Theme menu opens with all three choices");
+            theme.SelectedItem = ThemeChoice.Dark;
+            theme.IsDropDownOpen = false;
+            app.ApplyTheme(false);
+            Check(MatchesTheme(true), "Explicit dark overrides Windows light");
+            Snapshot("dark");
+            Snapshot("dark-display", themeWindow);
+            theme.SelectedItem = ThemeChoice.Light;
+            app.ApplyTheme(true);
+            Check(MatchesTheme(false), "Explicit light overrides Windows dark");
+            Snapshot("light");
+            Snapshot("light-display", themeWindow);
+            themeWindow.Close();
+            Save();
+            Check(store.Load().Theme == ThemeChoice.Light && run == original, "Appearance saved without replacing practice");
+            app.ChooseTheme(profile.Theme = ThemeChoice.System);
+            Save();
             Check(lesson.Title == "E string · natural notes" && Picker.Items.Count == 4 && !((Button)StringPath.Children[1]).IsEnabled,
                 "Only the lowest string starts unlocked");
             var legacy = new Profile { Lesson = "Octave landmarks" };

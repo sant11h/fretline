@@ -1,7 +1,7 @@
 <Window x:Class="Fretline.TunerWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Tuner" Style="{StaticResource {x:Type Window}}"
- Background="White" Width="610" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
- <Border Background="White" Padding="26,20,26,22">
+ Background="{DynamicResource Surface}" Width="610" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+ <Border Background="{DynamicResource Surface}" Padding="26,20,26,22">
  <StackPanel>
   <DockPanel>
    <TextBlock DockPanel.Dock="Right" x:Name="Tuning" Style="{StaticResource Body}" VerticalAlignment="Center"/>

@@ -2,24 +2,24 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource {x:Type Window}}"
  Title="Configuration" Width="570" Height="772" MinWidth="500" MinHeight="480"
- WindowStartupLocation="CenterOwner" Background="White">
+ WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface}">
  <Window.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/>
   <Style TargetType="TabItem">
    <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="TabItem">
-      <Border x:Name="Tab" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,2" Padding="12,11">
+      <Border x:Name="Tab" Background="Transparent" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,2" Padding="12,11">
        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#F4F6F9"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="{DynamicResource Page}"/></Trigger>
        <Trigger Property="IsSelected" Value="True">
         <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource Orange}"/>
-        <Setter Property="Foreground" Value="{StaticResource Rust}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Rust}"/>
        </Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -27,25 +27,26 @@
    </Setter>
   </Style>
   <Style TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="Card" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Background="White" Padding="17,14">
+      <Border x:Name="Card" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Background="{DynamicResource Surface}" Padding="17,14">
        <DockPanel>
         <Grid Width="19" Height="19" Margin="0,0,15,0">
          <Ellipse x:Name="Ring" Stroke="#98A6B9" StrokeThickness="1.5"/>
-         <Ellipse x:Name="Dot" Fill="{StaticResource Rust}" Margin="4" Visibility="Collapsed"/>
+         <Ellipse x:Name="Dot" Fill="{DynamicResource Rust}" Margin="4" Visibility="Collapsed"/>
         </Grid>
         <ContentPresenter/>
        </DockPanel>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="#F4F6F9"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="{DynamicResource Page}"/></Trigger>
        <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="Card" Property="Background" Value="#FFF5F0"/>
+        <Setter TargetName="Card" Property="Background" Value="{DynamicResource WarmSurface}"/>
         <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Orange}"/>
-        <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Rust}"/>
+        <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Rust}"/>
         <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
        </Trigger>
       </ControlTemplate.Triggers>
@@ -54,30 +55,30 @@
    </Setter>
   </Style>
  </Window.Resources>
- <DockPanel Background="White">
+ <DockPanel Background="{DynamicResource Surface}">
   <TextBlock DockPanel.Dock="Top" Text="Configuration" FontSize="26" FontWeight="Bold" Margin="27,18,27,6"/>
-  <Border DockPanel.Dock="Bottom" Padding="27,14" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}">
+  <Border DockPanel.Dock="Bottom" Padding="27,14" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}">
    <DockPanel>
     <Button x:Name="Finish" DockPanel.Dock="Right" Content="Done" Click="Done" IsCancel="True" MinWidth="82"/>
     <StackPanel Orientation="Horizontal" x:Name="AudioActions"
       Visibility="{Binding IsSelected, ElementName=AudioTab, Converter={StaticResource VisibleWhenTrue}}">
-     <Button x:Name="Start" Content="Apply and listen" Style="{StaticResource Primary}" Click="Apply" IsEnabled="False"/>
+     <Button x:Name="Start" Content="Apply and listen" Padding="18,9" Style="{StaticResource Primary}" Click="Apply" IsEnabled="False"/>
      <Button x:Name="Stop" Content="Disconnect" Margin="8,0,0,0" Click="Disconnect"/>
     </StackPanel>
    </DockPanel>
   </Border>
-  <TabControl Margin="27,0">
+  <TabControl Margin="27,0" Padding="0" BorderThickness="0">
    <TabControl.Template>
     <ControlTemplate TargetType="TabControl">
      <DockPanel>
       <UniformGrid DockPanel.Dock="Top" Rows="1" IsItemsHost="True" Margin="0,0,0,10"/>
-      <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" TextElement.Foreground="{StaticResource Ink}"/>
+      <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" TextElement.Foreground="{DynamicResource Ink}"/>
      </DockPanel>
     </ControlTemplate>
    </TabControl.Template>
    <TabItem Header="Audio" x:Name="AudioTab">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,0,0,12" TextElement.Foreground="{StaticResource Ink}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
+     <StackPanel Margin="0,0,0,12" TextElement.Foreground="{DynamicResource Ink}">
        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,16" Text="Plug into your interface or use a microphone. Choose the physical channel your instrument uses. No audio is saved."/>
        <TextBlock Style="{StaticResource Caption}" Text="INPUT DEVICE"/>
        <ComboBox x:Name="Devices" Margin="0,6,0,14" SelectionChanged="Selected" AutomationProperties.Name="Input device"/>
@@ -93,15 +94,15 @@
         </StackPanel>
        </Grid>
        <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,7,0,13" Text="Try 64 frames for faster response. Increase it if audio drops. The original buffer is restored on normal disconnect."/>
-       <Border CornerRadius="10" Padding="16" Background="#F4F6F9">
+       <Border CornerRadius="10" Padding="16" Background="{DynamicResource Page}">
         <StackPanel>
          <DockPanel>
-          <TextBlock x:Name="Value" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource Rust}"/>
+          <TextBlock x:Name="Value" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{DynamicResource Rust}"/>
           <TextBlock Text="Pluck threshold" FontWeight="SemiBold"/>
          </DockPanel>
          <Slider x:Name="Gate" Minimum="-60" Maximum="-12" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,9,0,4" AutomationProperties.Name="Pluck threshold"/>
          <TextBlock Style="{StaticResource Body}" FontSize="13" Text="Aim for 0 cents when tuning. Lower the threshold for quiet notes or raise it if fretting alone scores a note."/>
-         <ProgressBar x:Name="Level" Height="6" Minimum="-60" Maximum="0" Foreground="#118665" Margin="0,12,0,7"/>
+         <ProgressBar x:Name="Level" Height="6" Minimum="-60" Maximum="0" Foreground="{DynamicResource Good}" Margin="0,12,0,7"/>
          <TextBlock x:Name="Tuner" FontWeight="SemiBold"/>
         </StackPanel>
        </Border>
@@ -111,8 +112,8 @@
     </ScrollViewer>
    </TabItem>
    <TabItem Header="Monitor" x:Name="MonitorTab">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,8,0,16" TextElement.Foreground="{StaticResource Ink}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
+     <StackPanel Margin="0,8,0,16" TextElement.Foreground="{DynamicResource Ink}">
       <TextBlock Text="Playback device" FontSize="18" FontWeight="SemiBold"/>
       <DockPanel Margin="0,7,0,4">
        <Button x:Name="TestOutput" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Test sound" Click="TestPlayback" ToolTip="Play a short reference note, even when the instrument is muted"/>
@@ -128,10 +129,10 @@
        </RadioButton>
       </UniformGrid>
       <TextBlock x:Name="SoundHint" Style="{StaticResource Body}" FontSize="13" Margin="0,6,0,10"/>
-      <Border CornerRadius="10" Padding="16" Background="#F4F6F9" Margin="0,0,0,12">
+      <Border CornerRadius="10" Padding="16" Background="{DynamicResource Page}" Margin="0,0,0,12">
        <StackPanel>
         <DockPanel>
-         <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource Rust}"/>
+         <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{DynamicResource Rust}"/>
          <TextBlock Text="Monitor volume" FontWeight="SemiBold"/>
         </DockPanel>
         <Slider x:Name="Volume" Minimum="-60" Maximum="0" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,9,0,12" AutomationProperties.Name="Monitor volume"/>
@@ -140,8 +141,8 @@
          <Grid.RowDefinitions><RowDefinition Height="25"/><RowDefinition Height="25"/></Grid.RowDefinitions>
          <TextBlock Text="INPUT" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
          <TextBlock Grid.Row="1" Text="OUTPUT" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
-         <ProgressBar x:Name="InputMeter" Grid.Column="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="#118665"/>
-         <ProgressBar x:Name="OutputMeter" Grid.Column="1" Grid.Row="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="#3A69BC"/>
+         <ProgressBar x:Name="InputMeter" Grid.Column="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="{DynamicResource Good}"/>
+         <ProgressBar x:Name="OutputMeter" Grid.Column="1" Grid.Row="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="{DynamicResource OutputLevel}"/>
          <TextBlock x:Name="InputDb" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
          <TextBlock x:Name="OutputDb" Grid.Column="2" Grid.Row="1" TextAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
         </Grid>
@@ -160,8 +161,16 @@
     </ScrollViewer>
    </TabItem>
    <TabItem Header="Display" x:Name="DisplayTab">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,8,0,16" TextElement.Foreground="{StaticResource Ink}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
+     <StackPanel Margin="0,8,0,16" TextElement.Foreground="{DynamicResource Ink}">
+      <DockPanel Margin="0,0,0,17">
+       <ComboBox DockPanel.Dock="Right" Width="140" VerticalAlignment="Center" x:Name="ThemePicker" AutomationProperties.Name="Theme"/>
+       <StackPanel Margin="0,0,12,0">
+        <TextBlock Text="Theme" FontSize="19" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0" Text="System follows the Windows app theme."/>
+       </StackPanel>
+      </DockPanel>
+      <Border Background="{DynamicResource Line}" Height="1" Margin="0,0,0,16"/>
       <TextBlock Text="Note names" FontSize="19" FontWeight="SemiBold"/>
       <TextBlock Style="{StaticResource Body}" Margin="0,6,0,16" Text="Choose how notes appear in lessons, on the fretboard and in the tuner. You can switch at any time without losing progress."/>
       <RadioButton x:Name="Letters" GroupName="NoteNames" AutomationProperties.Name="Letter names">
@@ -177,10 +186,10 @@
        </StackPanel>
       </RadioButton>
       <TextBlock Style="{StaticResource Body}" Margin="0,12,0,20" Text="With fixed Do, C is always Do, even when you change key. Sharps, flats and octave numbers stay visible."/>
-      <Border Background="#F4F6F9" CornerRadius="10" Padding="18">
+      <Border Background="{DynamicResource Page}" CornerRadius="10" Padding="18">
        <StackPanel>
         <TextBlock Style="{StaticResource Caption}" Text="OPEN STRINGS  ·  LOW TO HIGH"/>
-        <TextBlock x:Name="PreviewNotes" Foreground="{StaticResource Rust}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        <TextBlock x:Name="PreviewNotes" Foreground="{DynamicResource Rust}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"/>
        </StackPanel>
       </Border>
      </StackPanel>

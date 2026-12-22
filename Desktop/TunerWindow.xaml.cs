@@ -65,8 +65,8 @@ public partial class TunerWindow : Window
         foreach (Button b in Targets.Children)
         {
             bool selected = (int)b.Tag == (midi ?? -1);
-            b.Background = Color(selected ? "#1E3048" : "#FFFFFF");
-            b.Foreground = Color(selected ? "#FFFFFF" : "#182437");
+            b.SetResourceReference(Button.BackgroundProperty, selected ? "Action" : "Surface");
+            b.SetResourceReference(Button.ForegroundProperty, selected ? "ActionText" : "Ink");
         }
         Hint.Text = midi is int m
             ? $"Target {names.Pitch(m)}  ·  {440 * Math.Pow(2, (m - 69) / 12d):F2} Hz. Pluck that open string and move the needle to the center."

@@ -18,6 +18,14 @@ public partial class ConfigurationWindow : Window
         this.profile = profile;
         InitializeComponent();
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        ThemePicker.ItemsSource = Enum.GetValues<ThemeChoice>();
+        ThemePicker.SelectedItem = profile.Theme;
+        ThemePicker.SelectionChanged += (_, _) =>
+        {
+            if (ThemePicker.SelectedItem is not ThemeChoice choice) return;
+            profile.Theme = choice;
+            ((App)Application.Current).ChooseTheme(choice);
+        };
         Letters.Checked += ChooseNames;
         Solfege.Checked += ChooseNames;
         (profile.UseSolfege ? Solfege : Letters).IsChecked = true;
