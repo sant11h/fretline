@@ -5,17 +5,21 @@ using Fretline.Music;
 
 namespace Fretline;
 
-public partial class AudioSetup : Window
+public partial class ConfigurationWindow : Window
 {
     readonly AudioEngine engine;
     readonly Profile profile;
     readonly int[] sizes = [0, 32, 64, 128, 256, 512];
 
-    public AudioSetup(AudioEngine engine, Profile profile, string? message)
+    public ConfigurationWindow(AudioEngine engine, Profile profile, string? message)
     {
         this.engine = engine;
         this.profile = profile;
         InitializeComponent();
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        Letters.Checked += ChooseNames;
+        Solfege.Checked += ChooseNames;
+        (profile.UseSolfege ? Solfege : Letters).IsChecked = true;
         Channels.ItemsSource = Enumerable.Range(1, 64);
         Channels.SelectedItem = profile.Audio.Channel;
         Buffers.ItemsSource = sizes.Select(x => x == 0 ? "Driver default" : $"{x} frames");
@@ -33,10 +37,17 @@ public partial class AudioSetup : Window
                 list.FirstOrDefault(d => d.Backend == "asio" && d.Label.Contains("MiniFuse")) ??
                 list.FirstOrDefault(d => d.Backend == "wasapi" && !d.Label.Contains("Loopback")) ?? list.FirstOrDefault();
             Start.IsEnabled = Devices.SelectedItem != null;
-            if (list.Length == 0) message = "No inputs found. Connect a device and reopen Audio setup.";
+            if (list.Length == 0) message = "No inputs found. Connect a device and reopen Configuration.";
         }
         catch (Exception ex) { message = ex.Message; }
         if (message != null) Info.Text = message;
+    }
+
+    void ChooseNames(object sender, RoutedEventArgs e)
+    {
+        profile.UseSolfege = sender == Solfege;
+        var instrument = Instrument.Library.First(i => i.Id == profile.InstrumentId);
+        PreviewNotes.Text = string.Join("    ", instrument.Open.Select(midi => profile.Names.Pitch(midi)));
     }
 
     void Selected(object sender, SelectionChangedEventArgs e) =>
@@ -51,7 +62,7 @@ public partial class AudioSetup : Window
     {
         Level.Value = Math.Max(-60, 20 * Math.Log10(Math.Max(e.Rms, .000001)));
         Tuner.Text = $"{Level.Value:F0} dBFS" + (e.Frame is { } p ?
-            $"     {Notes.Name(p.Midi)}    {p.Frequency:F1} Hz    {p.Cents:+0;-0;0} cents" : "     Pluck a string");
+            $"     {profile.Names.Pitch(p.Midi)}    {p.Frequency:F1} Hz    {p.Cents:+0;-0;0} cents" : "     Pluck a string");
         if (engine.Diagnostics is { } d) Info.Text = Diagnostics(d);
     }
 

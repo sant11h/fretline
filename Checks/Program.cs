@@ -13,11 +13,20 @@ internal static class Program
             checks++;
         }
 
+        var fixedDo = new NoteNames(true);
+        Assert("C D E F G A B".Split().Select(fixedDo.Format)
+            .SequenceEqual("Do Re Mi Fa Sol La Si".Split()), "Fixed Do syllables");
+        Assert(fixedDo.Pitch(23) == "Si0" && fixedDo.Pitch(28) == "Mi1", "Low strings");
+        Assert(fixedDo.Format("F♯2") == "Fa♯2" && fixedDo.Format("G♭♭") == "Sol♭♭", "Accidentals and octave");
+        Assert(new NoteNames().Format("B♭1") == "B♭1", "Letter naming is default");
+        Assert(fixedDo.Expand("A [B] to [C] step") == "A Si to Do step", "Only explicit pitches change");
         foreach (var instrument in Instrument.Library)
             for (int key = 0; key < 12; key++)
             {
                 var lessons = Course.Build(instrument, key, 7000 + key);
                 Assert(lessons.Select(x => x.Title).Distinct().Count() == lessons.Length, "Unique lessons");
+                Assert(lessons.Select(l => l.DisplayTitle(fixedDo)).Distinct().Count() == lessons.Length, "Unique fixed Do titles");
+                Assert(lessons.All(l => l.Title == l.DisplayTitle(default) && !l.Title.Contains('[')), "Canonical title");
                 Assert(lessons.Where(l => l.Recall).SelectMany(l => l.Steps).Select(t => t.Place).ToHashSet()
                     .SetEquals(instrument.Positions), "Every position in recall");
                 Assert(lessons.Count(l => l.Group == "Modes") == 7, "Seven modes");
@@ -51,6 +60,9 @@ internal static class Program
             }
         var bass = Instrument.Library[0];
         var library = Course.Build(bass, 0, 13);
+        var lowString = library.Single(l => l.Title == "E string · natural notes");
+        Assert(lowString.DisplayTitle(fixedDo) == "Mi string · natural notes" &&
+            lowString.DisplayGuide(fixedDo).Contains("Si to Do and Mi to Fa"), "Fixed Do lesson text");
         var major = library.Single(l => l.Title == "Major triad");
         var trial = new Practice(bass, major, new());
         Assert(major.Steps.Select(t => t.Spelling).SequenceEqual(["C", "E", "G", "E", "C"]), "C major");

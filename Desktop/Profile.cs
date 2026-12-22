@@ -13,6 +13,9 @@ public sealed class Profile
     public Instrument Configure(Instrument model) =>
         model with { Frets = Math.Clamp(FretCounts.GetValueOrDefault(model.Id, model.Frets), 17, model.Frets) };
     public int Key { get; set; }
+    public bool UseSolfege { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public NoteNames Names => new(UseSolfege);
     public Dictionary<string, int> Seeds { get; set; } = [];
     public string Lesson { get; set; } = "Open strings";
     public Dictionary<string, Record> History { get; set; } = [];

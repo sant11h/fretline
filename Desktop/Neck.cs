@@ -25,6 +25,7 @@ public sealed class Neck : FrameworkElement
     int first;
     bool labels;
     string spelling = "";
+    NoteNames names;
     IReadOnlyDictionary<Position, string> shape = new Dictionary<Position, string>();
     const int Span = 12;
     const double Nut = 56;
@@ -34,10 +35,11 @@ public sealed class Neck : FrameworkElement
     double Y(int s) => (instrument.Open.Length - s - .5) * Spacing;
     public event Action<Position>? Audition;
     public event Action<Position?>? Inspect;
-    public void Set(Instrument model, Position? place, bool all, int focus, string name, IReadOnlyDictionary<Position, string> pattern)
+    public void Set(Instrument model, Position? place, bool all, int focus, string name, IReadOnlyDictionary<Position, string> pattern, NoteNames noteNames)
     {
         instrument = model;
         spelling = name;
+        names = noteNames;
         shape = pattern;
         target = place;
         first = focus > Span ? instrument.Frets - Span : 0;
@@ -139,12 +141,12 @@ public sealed class Neck : FrameworkElement
                 if (!active && !over && !inPattern && !labels && f != 0) continue;
                 double x = X(f);
                 if (active) dc.DrawEllipse(Paint.Color("#52FF764B"), null, new(x, y), 20, 20);
-                double r = active ? 16 : 13;
+                double r = active ? 16 : names.FixedDo ? 15 : 13;
                 var fill = Paint.Color(active ? "#FF8558" : over ? "#FFE3C5" : inPattern ? "#176B5D" : "#202B3B");
                 var border = new Pen(Paint.Color(active ? "#FFE8D7" : inPattern ? "#80DBBF" : "#758396"), active ? 1.7 : .9);
                 dc.DrawEllipse(fill, border, new(x, y), r, r);
-                string label = active ? spelling : chordTone ?? Notes.Name(instrument.Pitch(p), false);
-                Text(label, x, y - .5, active || over ? "#171F2D" : "#F0F3F6", active && label.Length < 3 ? 15 : 12, true);
+                string label = active ? spelling : chordTone ?? names.Pitch(instrument.Pitch(p), false);
+                Text(label, x, y - .5, active || over ? "#171F2D" : "#F0F3F6", label.Length >= 4 ? 10 : active && label.Length < 3 ? 15 : 12, true);
             }
         }
     }

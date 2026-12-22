@@ -51,7 +51,7 @@ public partial class MainWindow
             ((Rectangle)Bars.Children[i]).Fill = Color(db < mark ? "#DEE5EE" : mark >= -3 ? "#DA5524" :
                 mark < profile.Audio.AttemptThresholdDb ? "#91A3B8" : "#0AA47A");
         }
-        Detected.Text = input?.Frame is { } f ? Notes.Name(f.Midi) : "—";
+        Detected.Text = input?.Frame is { } f ? Names.Pitch(f.Midi) : "—";
         Cents.Text = input?.Frame is { } note ? $"{note.Cents:+0;-0;0} cents" : Connected ? $"{Math.Max(-60, db):F0} dBFS" : "Input off";
     }
 
@@ -74,7 +74,7 @@ public partial class MainWindow
             string hint = run.Hidden ? "Listen again and try a " + (delta > 0 ? "higher" : "lower") + " pitch."
                 : $"Go {delta switch { > 0 => "up", _ => "down" }} {adjustment}. " +
                   (run.ShowPosition ? Location(run.Current.Place) : "Try again on the suggested string.");
-            Status($"Heard {Notes.Name(p.Midi)}  ·  Try again", hint, 2);
+            Status($"Heard {Names.Pitch(p.Midi)}  ·  Try again", hint, 2);
         }
         else
         {
@@ -111,10 +111,17 @@ public partial class MainWindow
     void OpenSettings(string? message)
     {
         modal = true;
+        var previousNames = Names;
         setup = new(engine, profile, message) { Owner = this };
         setup.ShowDialog();
         setup = null;
         modal = false;
+        if (Names != previousNames)
+        {
+            RefreshNoteNames();
+            Draw();
+            Meter(null);
+        }
         Ready();
         Save();
     }
@@ -151,7 +158,7 @@ public partial class MainWindow
         try
         {
             int duration = engine.Play(notes);
-            Status(isReference ? "Listen first" : $"Preview  ·  {Notes.Name(notes[0])}", "Scoring pauses during playback.");
+            Status(isReference ? "Listen first" : $"Preview  ·  {Names.Pitch(notes[0])}", "Scoring pauses during playback.");
             playback.Interval = TimeSpan.FromMilliseconds(duration + 230);
             playback.Start();
         }

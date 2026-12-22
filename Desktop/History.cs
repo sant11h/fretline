@@ -37,7 +37,7 @@ public partial class MainWindow
             int key = parts.Length == 4 ? int.Parse(parts[3]) : profile.Key;
             var r = item.Value;
             var panel = new StackPanel();
-            panel.Children.Add(new TextBlock { Text = unit.Title + (unit.Transposable ? $" in {Music.Notes.Keys[key]}" : ""), FontSize = 16 });
+            panel.Children.Add(new TextBlock { Text = unit.DisplayTitle(Names) + (unit.Transposable ? $" in {Names.Format(Music.Notes.Keys[key])}" : ""), FontSize = 16 });
             panel.Children.Add(new TextBlock
             {
                 Foreground = Color("#59697E"),

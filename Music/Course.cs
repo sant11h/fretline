@@ -1,8 +1,14 @@
 namespace Fretline.Music;
 
 public record Target(Position Place, string Role, string? Spelling = null, int? Reference = null);
-public record Lesson(string Group, string Title, string Guide, Target[] Steps,
-    bool Transposable = false, bool Recall = false, bool Ear = false);
+public record Lesson(string Group, string TitleTemplate, string GuideTemplate, Target[] Steps,
+    bool Transposable = false, bool Recall = false, bool Ear = false)
+{
+    // Titles are part of existing save keys and shuffle seeds.
+    public string Title { get; } = new NoteNames().Expand(TitleTemplate);
+    public string DisplayTitle(NoteNames names) => names.Expand(TitleTemplate);
+    public string DisplayGuide(NoteNames names) => names.Expand(GuideTemplate);
+}
 
 public static class Course
 {
@@ -29,10 +35,10 @@ public static class Course
         foreach (int s in strings)
         {
             string label = instrument.StringLabel(s);
-            Add($"{label} string · natural notes", "Walk up to the double dots at fret 12. B to C and E to F are one fret apart. All other neighboring natural notes are two frets apart.",
+            Add($"[{label}] string · natural notes", "Walk up to the double dots at fret 12. [B] to [C] and [E] to [F] are one fret apart. All other neighboring natural notes are two frets apart.",
                 Enumerable.Range(0, 13).Where(f => !Notes.Name(instrument.Open[s] + f).Contains('♯'))
                     .Select(f => At(s, f, "Natural note")));
-            Add($"{label} string · all notes", "Move one fret at a time. A sharp raises a note one fret and a flat lowers it one. For example, F♯ and G♭ share a fret.",
+            Add($"[{label}] string · all notes", "Move one fret at a time. A sharp raises a note one fret and a flat lowers it one. For example, [F♯] and [G♭] share a fret.",
                 Enumerable.Range(0, 13).Select(f => At(s, f, "Chromatic step")));
         }
         for (int start = 0; start <= instrument.Frets; start = start == 0 ? 5 : start + 4)

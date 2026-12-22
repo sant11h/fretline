@@ -14,6 +14,12 @@ An offline Windows instrument trainer. Start on a four-string bass and play thro
 
 Use headphones for ear training. With ASIO active, references play through the first output pair. Otherwise they use Windows default playback. There is no software monitoring. Use the interface's direct monitor if you want to hear the bass.
 
+### Configuration
+
+Open [Configuration → Display → Note names](docs/configuration.png). Choose **Letters** (the default) or **Solfège (fixed Do)** and select **Done**. The preview shows the current instrument’s open strings. A standard four-string bass reads **Mi1, La1, Re2, Sol2** in solfège. C is always Do, including when you transpose a lesson. Your preference is saved across sessions and instruments. Changing it preserves your current exercise and practice history.
+
+**Configuration → Audio** contains the input, channel, ASIO buffer and pluck threshold controls.
+
 ### How to practice
 
 | Section | Play |

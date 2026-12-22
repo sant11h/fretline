@@ -42,6 +42,31 @@ public partial class MainWindow
             throw new Exception("No pitch " + midi);
         }
 
+        async Task SelectNames(bool solfege)
+        {
+            var interaction = Dispatcher.InvokeAsync(() =>
+            {
+                var window = setup ?? throw new Exception("Configuration did not open");
+                try
+                {
+                    Check(window.AudioTab.IsSelected && window.AudioActions.IsVisible, "Audio tab opens first");
+                    Check(window.Solfege.IsChecked == !solfege, "Reopen with current note naming");
+                    window.DisplayTab.IsSelected = true;
+                    (solfege ? window.Solfege : window.Letters).IsChecked = true;
+                    window.UpdateLayout();
+                    Check(!window.AudioActions.IsVisible && window.PreviewNotes.Text.StartsWith(solfege ? "Mi1" : "E1"),
+                        "Display preview follows selection");
+                    if (solfege) Snapshot("display", window);
+                    window.AudioTab.IsSelected = true;
+                    window.ShowLevel(new(0, new(28, 41.2, 0, 1, .2), false, 0, 0, .2, "confirmation"));
+                    Check(window.Tuner.Text.Contains(solfege ? "Mi1" : "E1"), "Configuration tuner");
+                }
+                finally { window.Finish.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Setup.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await interaction;
+        }
+
         try
         {
             Directory.CreateDirectory(path);
@@ -53,18 +78,37 @@ public partial class MainWindow
             Pluck(28);
             Pluck(33, initial);
             Check(run.Take.Index == 1, "No stale advance");
-            Pluck(33); Pluck(38); Pluck(43);
-            Check(run.Finished && run.Unaided == 3 && store.Load().For(lesson).Completions == 1, "Course result persisted");
+            var originalRun = run;
+            await SelectNames(true);
+            Check(run == originalRun && run.Take.Index == 1 && run.Midi == 33 && Note.Text == "La1" &&
+                Position.Text.StartsWith("La string"), "Naming switch preserves the active prompt");
+            Check(store.Load().UseSolfege && store.Load().For(lesson).Take.Index == 1, "Solfège and progress saved");
+            Pluck(40);
+            Check(Detected.Text == "Mi2" && Feedback.Text.Contains("Mi2"), "Solfège feedback and tuner");
+            Pluck(33);
+            Check(Feedback.Text.Contains("La1") && Note.Text == "Re2", "Correct solfège feedback");
+            Pluck(38); Pluck(43);
+            Check(run.Finished && run.Unaided == 2 && store.Load().For(lesson).Completions == 1, "Course result persisted");
             Snapshot("complete");
             Review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Check(run.Count == 1 && run.Midi == 28, "Review missed");
+            Check(run.Count == 2 && run.Midi == 28, "Review missed");
             Pluck(28);
             nav["Modes"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Picker.SelectedItem = "Dorian";
             Keys.SelectedIndex = 2;
             Check(lesson.Title == "Dorian" && run.Count == 15 && run.Midi % 12 == 2, "Mode and key");
+            Check(Keys.SelectedItem as string == "Re" && Note.Text.StartsWith("Re"), "Fixed Do key");
             Snapshot("mode");
+            Keys.SelectedIndex = 1;
+            Check(Note.Text.StartsWith("Re♭"), "Enharmonic target in fixed Do");
+            Labels.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Snapshot("solfege-board");
             nav["Fretboard"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(TitleText.Text == "Mi string · natural notes" && Guide.Text.Contains("Si to Do"), "Translated lesson and guide");
+            Picker.SelectedItem = "Mi string · all notes";
+            Check(lesson.Title == "E string · all notes" && Guide.Text.Contains("Fa♯ and Sol♭"), "Canonical lesson selection");
+            await SelectNames(false);
+            Check(!store.Load().UseSolfege && TitleText.Text == lesson.Title && Note.Text == "E1", "Switch back to letters");
             Picker.SelectedItem = "Find notes · frets 21–24";
             Check(lesson.Recall && !run.ShowPosition, "Hidden fingering");
             Frets.SelectedIndex = 3;
@@ -89,8 +133,9 @@ public partial class MainWindow
             Pluck(run.Midi);
             Check(run.Take.Index == 1 && run.Hidden && !run.Heard, "Ear answer");
             double db = profile.Audio.AttemptThresholdDb;
-            var settings = new AudioSetup(engine, profile, null) { Owner = this };
+            var settings = new ConfigurationWindow(engine, profile, null) { Owner = this };
             settings.Show();
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Snapshot("settings", settings);
             Check(profile.Audio.AttemptThresholdDb == db && db == -36, "Threshold preserved");
             Check(settings.Devices.Items.Count > 0 || !settings.Start.IsEnabled, "Audio device enumeration");

@@ -18,7 +18,8 @@ public partial class MainWindow : Window
     readonly AudioEngine engine = new();
     readonly DispatcherTimer playback = new();
     readonly Dictionary<string, Button> nav = [];
-    AudioSetup? setup;
+    ConfigurationWindow? setup;
+    NoteNames Names => profile.Names;
     Instrument instrument;
     Lesson[] course = [];
     Lesson lesson = null!;
@@ -42,16 +43,14 @@ public partial class MainWindow : Window
         InstrumentPicker.SelectedIndex = Array.IndexOf(Instrument.Library, instrument);
         profile.InstrumentId = instrument.Id;
         instrument = profile.Configure(instrument);
-        Keys.ItemsSource = Notes.Keys;
-        Keys.SelectedIndex = profile.Key;
-        Setup.Content = Label("\uE713", "Audio setup");
+        Setup.Content = Label("\uE713", "Configuration");
         Stats.Content = Label("\uE9D2", "Practice history");
         Again.Content = Label("\uE72C", "Restart");
         for (int i = 0; i < 18; i++)
             Bars.Children.Add(new Rectangle { Width = 4, Margin = new(0, 0, 2, 0), RadiusX = 1, RadiusY = 1 });
         Board.Audition += p => Play(false, instrument.Pitch(p));
         Board.Inspect += p => Explore.Text = p is Position place
-            ? $"{Notes.Name(instrument.Pitch(place))}   ·   {Location(place)}" : "Select a fret to hear it";
+            ? $"{Names.Pitch(instrument.Pitch(place))}   ·   {Location(place)}" : "Select a fret to hear it";
         playback.Tick += (_, _) => EndPlayback();
         engine.Detection += e => Dispatcher.InvokeAsync(() => Receive(e), DispatcherPriority.Input);
         engine.Error += message =>
@@ -112,17 +111,13 @@ public partial class MainWindow : Window
         run = new(instrument, lesson, profile.For(lesson));
         labels = false;
         GroupTitle.Text = lesson.Group;
-        TitleText.Text = lesson.Title;
-        Guide.Text = lesson.Guide;
+        RefreshNoteNames();
         KeyArea.Visibility = Show(lesson.Transposable);
         Frets.Visibility = Show(lesson.Group == "Fretboard");
         int max = Instrument.Library[InstrumentPicker.SelectedIndex].Frets;
         Frets.ItemsSource = Enumerable.Range(17, max - 16).Select(f => $"{f} frets");
         Frets.SelectedIndex = instrument.Frets - 17;
-        var units = course.Where(l => l.Group == lesson.Group).ToArray();
-        Picker.ItemsSource = units.Select(u => u.Title);
-        Picker.SelectedItem = lesson.Title;
-        Counter.Text = $"LESSON {Array.IndexOf(units, lesson) + 1:00}  /  {units.Length:00}";
+        Counter.Text = $"LESSON {Picker.SelectedIndex + 1:00}  /  {Picker.Items.Count:00}";
         Next.IsEnabled = lesson != course.Last();
         Prev.IsEnabled = lesson != course.First();
         Groups.Children.Clear();
@@ -194,9 +189,25 @@ public partial class MainWindow : Window
         LoadLesson(units.Any(l => l.Title == lesson.Title) ? lesson.Title : units.Last(l => l.Recall).Title);
     }
 
+    // Redraw display text without replacing the active take or ear-training reference.
+    void RefreshNoteNames()
+    {
+        bool previous = loading;
+        loading = true;
+        Keys.ItemsSource = Notes.Keys.Select(Names.Format);
+        Keys.SelectedIndex = profile.Key;
+        TitleText.Text = lesson.DisplayTitle(Names);
+        Guide.Text = lesson.DisplayGuide(Names);
+        var units = course.Where(l => l.Group == lesson.Group).ToArray();
+        Picker.ItemsSource = units.Select(u => u.DisplayTitle(Names));
+        Picker.SelectedIndex = Array.IndexOf(units, lesson);
+        loading = previous;
+    }
+
     void ChangeLesson(object sender, SelectionChangedEventArgs e)
     {
-        if (!loading && Picker.SelectedItem is string title) LoadLesson(title);
+        if (!loading && Picker.SelectedIndex >= 0)
+            LoadLesson(course.Where(l => l.Group == lesson.Group).ElementAt(Picker.SelectedIndex).Title);
     }
 
     void ChangeKey(object sender, SelectionChangedEventArgs e)
@@ -226,13 +237,14 @@ public partial class MainWindow : Window
     void Hint(object sender, RoutedEventArgs e) { run.Reveal(); Draw(); Save(); }
     void ShowLabels(object sender, RoutedEventArgs e) { labels = !labels; if (labels && lesson.Recall) run.Reveal(); Draw(); Save(); }
 
-    string Location(Position p) => $"{instrument.StringLabel(p.String)} string  ·  " + (p.Fret == 0 ? "Open" : $"Fret {p.Fret}");
-    string NoteName(Target step) => step.Spelling ?? Notes.Name(instrument.Pitch(step.Place), false);
+    string Location(Position p) => $"{Names.Format(instrument.StringLabel(p.String))} string  ·  " + (p.Fret == 0 ? "Open" : $"Fret {p.Fret}");
+    string Spelling(Target step) => step.Spelling ?? Notes.Name(instrument.Pitch(step.Place), false);
+    string NoteName(Target step) => Names.Format(Spelling(step));
 
     string Octave(Target step)
     {
         int midi = instrument.Pitch(step.Place);
-        int natural = "C D EF G A B".IndexOf(NoteName(step)[0]);
+        int natural = "C D EF G A B".IndexOf(Spelling(step)[0]);
         return ((int)Math.Round((midi - natural) / 12.0) - 1).ToString();
     }
 
@@ -244,7 +256,7 @@ public partial class MainWindow : Window
         ShapeLabel.Visibility = ShapeDot.Visibility = Show(pattern.Count > 0);
         TargetLabel.Visibility = TargetDot.Visibility = Show(shown);
         Board.Set(instrument, shown ? run.Current.Place : null, labels,
-            lesson.Ear && run.Hidden ? 0 : run.Current.Place.Fret, NoteName(run.Current), pattern);
+            lesson.Ear && run.Hidden ? 0 : run.Current.Place.Fret, NoteName(run.Current), pattern, Names);
         Labels.Content = Label(labels ? "\uED1A" : "\uE890", labels ? "Hide note names" : "Show note names");
     }
 
@@ -256,8 +268,8 @@ public partial class MainWindow : Window
         if (!run.Finished && !run.Hidden) Note.Inlines.Add(new Run(Octave(step)) { FontSize = 25 });
         Role.Text = run.Finished ? "SESSION RESULT" : run.Hidden ? "MATCH BY EAR" : step.Role.ToUpperInvariant();
         Position.Text = run.Finished ? $"{run.Unaided} of {run.Count} first try without hints"
-            : run.Hidden ? (step.Reference is int r ? $"After {Notes.Name(r)}, play the second note" : "Match the open string")
-            : run.ShowPosition ? Location(step.Place) : $"{instrument.StringLabel(step.Place.String)} string";
+            : run.Hidden ? (step.Reference is int r ? $"After {Names.Pitch(r)}, play the second note" : "Match the open string")
+            : run.ShowPosition ? Location(step.Place) : $"{Names.Format(instrument.StringLabel(step.Place.String))} string";
         Reveal.Visibility = Show(!run.ShowPosition && !run.Finished);
         Reveal.Content = lesson.Ear ? "Reveal note" : "Show fret";
         Hear.Content = Label("\uE767", lesson.Ear ? run.Heard ? "Replay" : "Listen" : "Hear note");
