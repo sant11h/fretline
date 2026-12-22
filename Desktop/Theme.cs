@@ -65,7 +65,7 @@ public partial class App
         bool useDark = preference == ThemeChoice.Dark || (preference == ThemeChoice.System && windowsDark);
         if (dark == useDark) return;
         dark = useDark;
-#pragma warning disable WPF0001 // WPF 10 marks the programmatic theme setter as experimental.
+#pragma warning disable WPF0001 // WPF marks the programmatic theme setter as experimental.
         ThemeMode = useDark ? ThemeMode.Dark : ThemeMode.Light;
 #pragma warning restore WPF0001
         foreach (var (key, lightColor, darkColor) in Palette)

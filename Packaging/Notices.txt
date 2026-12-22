@@ -1,0 +1,15 @@
+Fretline includes the following MIT-licensed components.
+
+NAudio 3.1.0 (Asio, Core, Midi, Vst3, Wasapi)
+Copyright (c) 2026 Mark Heath
+https://github.com/naudio/NAudio
+
+NWaves 0.9.6
+Copyright (c) ar1st0crat (Tim Sharii)
+https://github.com/ar1st0crat/NWaves
+
+The complete MIT permission and warranty terms in LICENSE apply to both
+of the above components, with their respective copyright notices.
+
+See Licenses for .NET, Windows Desktop and System.Numerics.Tensors notices.
+The Gateway plug-in, device drivers, amp models and IRs are not bundled.

@@ -4,7 +4,7 @@ For a bug report, include the smallest set of steps that reproduces the problem 
 
 ## Build and extend
 
-Use Windows x64 and a .NET 10 or later SDK with the .NET 10 desktop runtime for development.
+Use Windows x64 and the .NET 11 SDK (11.0.101 or a later stable 11.0 SDK). The development build uses the .NET 11 desktop runtime.
 
 ```powershell
 ./Build.ps1
@@ -19,6 +19,19 @@ Add `-Gateway` to exercise the installed VST3, including editor attachment, proc
 - **Course.Build** generates the lessons. Patterns specify semitone offsets and scale degrees. **Practice** evaluates attempts, reveals and review sets. Progress keys use the instrument ID, group, lesson title and optional key, so migrate saved keys if renaming lessons.
 - **Audio** owns capture, pitch estimation and reference synthesis. The MIT-licensed capture, queue, contracts and pitch code were adapted from FretEcho Desktop. See [LICENSE](LICENSE).
 - **Desktop** is the WPF shell and persistence layer. **Checks** exercises course generation, session rules and the DSP. No web server or browser runtime is needed.
+
+## Publishing a Windows release
+
+Run `./Build.ps1 -ReleaseVersion 0.1.0` to test packaging locally. Substitute the intended version. The script tests the bundled executable in an isolated profile and creates `artifacts/Fretline-win-x64.zip` and a SHA-256 checksum. To load WPF's mixed-mode graphics libraries, the executable extracts its bundled runtime at startup.
+
+After the Windows check passes on main, push a new version tag on the verified commit. For example, to publish version 0.2.0, run these commands.
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The [Windows workflow](.github/workflows/windows.yml) builds and tests the tag on Windows, then publishes the verified ZIP and checksum to GitHub Releases. Branch builds, pull requests and manual runs only verify the build. Keep release tags unique. The ZIP and checksum have stable filenames so the README always links to the latest version.
 
 ## Before opening a pull request
 

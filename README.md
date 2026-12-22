@@ -2,6 +2,8 @@
 
 **Learn bass by playing your own instrument.** Fretline listens to one note at a time, checks the pitch and octave, and shows you where to go next. It runs offline on Windows x64 with a microphone or an audio interface.
 
+**[Download Fretline for Windows x64](https://github.com/sant11h/fretline/releases/latest/download/Fretline-win-x64.zip)** · [Releases and checksums](https://github.com/sant11h/fretline/releases/latest)
+
 [Practice guide](docs/practice.md) · [Audio design](docs/audio.md) · [Latency measurements](Bench/README.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 <picture>
@@ -11,7 +13,13 @@
 
 ## Run on Windows
 
-Install the [64-bit .NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Download and extract the source or clone the repository, then double-click **Start-Fretline.cmd**. The first launch downloads dependencies and builds the app. Later launches reuse that build.
+Download **Fretline-win-x64.zip**, extract it and open **Fretline.exe**. The portable build includes .NET 11. Windows may show a warning because the app is unsigned. Gateway and audio interface drivers are separate installs.
+
+To update, close Fretline and extract the new ZIP to a fresh folder. Your progress and settings stay in `%LOCALAPPDATA%\Fretline`.
+
+### Build from source
+
+Install the [64-bit .NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). Download and extract the source or clone the repository, then double-click **Start-Fretline.cmd**. The first launch downloads dependencies and builds the app. Later launches reuse that build.
 
 To build and verify the latest source in PowerShell, run these commands from the project folder.
 

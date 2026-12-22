@@ -64,7 +64,7 @@ Times measure samples from known synthesis onset or file start to the first stab
 
 ## Reproduce
 
-The benchmark project is separate from the application build. Use PowerShell on Windows x64 with .NET 10, Node 24.15.0, Zig 0.14.1 and Rust 1.100.1 for the x86_64-pc-windows-gnu host. Use FFmpeg and Git for the optional recordings. From the repository root run:
+The benchmark project is separate from the application build. Use PowerShell on Windows x64 with .NET 11, Node 24.15.0, Zig 0.14.1 and Rust 1.100.1 for the x86_64-pc-windows-gnu host. Use FFmpeg and Git for the optional recordings. From the repository root run:
 
 ```powershell
 ./Bench/Run.ps1 -Recorded
@@ -77,7 +77,7 @@ For physical tests use the [Arturia hardware layout](https://www.arturia.com/pro
 ```powershell
 # Run from reports/bench after building the two tools. Each command sends audio.
 dotnet ../../../fretecho/tools/native-latency/bin/Release/net9.0-windows/FretEcho.LatencyLab.dll loopback --device MiniFuse --input-channel 2 --output-channel 1 --seconds 5 --buffer 64 --output cable-64.json
-dotnet ../../Bench/bin/Release/net10.0-windows/Bench.dll --headphones-to-input2 64
+dotnet ../../Bench/bin/Release/net11.0-windows/Bench.dll --headphones-to-input2 64
 ```
 
 The cable runner expects the 256-frame driver preference and 44.1 kHz. Save each run's JSON before repeating. Let the process finish to restore the buffer. Turn the headphone level down and remove the cable before restoring monitoring.

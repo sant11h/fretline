@@ -1,4 +1,4 @@
-# Windows x64. Run from this repository with .NET 10, Node.js, GNU Rust and Zig.
+# Windows x64. Run from this repository with .NET 11, Node.js, GNU Rust and Zig.
 param(
     [string]$Zig = 'zig',
     [string]$Rustc = 'rustc',
@@ -26,9 +26,9 @@ try {
     Assert-Exit
     dotnet build Bench -c Release --no-restore
     Assert-Exit
-    Copy-Item "$out/period.dll" Bench/bin/Release/net10.0-windows
+    Copy-Item "$out/period.dll" Bench/bin/Release/net11.0-windows
     Set-Location $out
-    dotnet ../../Bench/bin/Release/net10.0-windows/Bench.dll
+    dotnet ../../Bench/bin/Release/net11.0-windows/Bench.dll
     Assert-Exit
     node ../../Bench/web.mjs
     Assert-Exit

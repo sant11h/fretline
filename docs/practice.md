@@ -4,7 +4,7 @@
 
 ## First session
 
-1. [Build Fretline](../README.md#run-on-windows) and open the app. Start with your headphone volume low.
+1. [Download and extract Fretline](../README.md#run-on-windows) and open the app. Start with your headphone volume low.
 2. Choose **Start listening**. Select your physical input and channel. For a MiniFuse, choose its ASIO driver and the jack where the bass is connected. A Windows microphone or interface via WASAPI also works.
 3. Choose **Apply and listen**. Play each open string and check the tuner. The standard bass pitches are E1, A1, D2 and G2. A reading near zero cents means you're in tune. If soft plucks fail, lower the threshold. Raise it if touching the frets triggers attempts. Press **Done** to begin scoring.
 4. In **Foundations**, start with natural notes on the lowest string (E or Mi on four-string bass). Play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
