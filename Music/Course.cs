@@ -1,8 +1,9 @@
 namespace Fretline.Music;
 
 public record Target(Position Place, string Role, string? Spelling = null, int? Reference = null);
+public record SpeedGoal(int Required, int Seconds);
 public record Lesson(string Group, string TitleTemplate, string GuideTemplate, Target[] Steps,
-    bool Transposable = false, bool Recall = false, bool Ear = false)
+    bool Transposable = false, bool Recall = false, bool Ear = false, int? FoundationString = null, SpeedGoal? Speed = null)
 {
     // Titles are part of existing save keys and shuffle seeds.
     public string Title { get; } = new NoteNames().Expand(TitleTemplate);
@@ -22,6 +23,34 @@ public static class Course
         void Add(string title, string guide, IEnumerable<Target> steps, bool recall = false, bool ear = false)
             => lessons.Add(new(group, title, guide, steps.ToArray(), Recall: recall, Ear: ear));
 
+        // Keep the existing multi-string and ear-training shuffles stable.
+        var drills = new Random(seed);
+        var goal = new SpeedGoal(11, 4);
+        foreach (int s in strings)
+        {
+            string label = $"[{instrument.StringLabel(s)}]";
+            var frets = Enumerable.Range(0, 13).ToArray();
+            string intro = s == 0 ? "Start on the thickest string at the bottom. Pluck it without pressing a fret, then follow the orange dot."
+                : $"Stay on the {label} string. Play from the open string to the double dots at fret 12.";
+            lessons.Add(new(group, $"{label} string · natural notes",
+                intro + " [B] to [C] and [E] to [F] are one fret apart. Other neighboring natural notes are two frets apart.",
+                frets.Where(f => !Notes.Name(instrument.Open[s] + f).Contains('♯'))
+                    .Select(f => At(s, f, f == 0 ? "Play open" : f == 12 ? "One octave higher" : "Natural note")).ToArray(),
+                FoundationString: s));
+            lessons.Add(new(group, $"{label} string · all notes",
+                "Move one fret at a time. A sharp raises a note one fret and a flat lowers it one. For example, [F♯] and [G♭] share a fret.",
+                frets.Select(f => At(s, f, "Chromatic step")).ToArray(), FoundationString: s));
+            drills.Shuffle(frets);
+            lessons.Add(new(group, $"{label} string · find the notes",
+                $"Find each note on the {label} string from open to fret 12. The small number is the octave. Take your time and use Show fret if you get stuck.",
+                frets.Select(f => At(s, f, "Find the fret")).ToArray(), Recall: true, FoundationString: s));
+            drills.Shuffle(frets);
+            string next = s == strings.Length - 1 ? "mixed practice" : $"the [{instrument.StringLabel(s + 1)}] string";
+            lessons.Add(new(group, $"{label} string · speed check",
+                $"Play {goal.Required} of {frets.Length} notes on your first try within {goal.Seconds} seconds each, without hints, to unlock {next}. If time runs out, keep trying the same note.",
+                frets.Select(f => At(s, f, "Find the fret")).ToArray(), Recall: true, FoundationString: s, Speed: goal));
+        }
+
         Add("Open strings", "Pluck the thickest string, shown at the bottom, without pressing a fret. The small number beside a note is its octave. Mute each string before playing the next.",
             strings.Select(s => At(s, 0, s == 0 ? "Lowest string" : $"String {strings.Length - s}")));
         Add("Your first frets", "Press just behind the metal fret, toward the headstock. Use only enough pressure for a clear sound. Each fret raises the pitch by one semitone.",
@@ -32,15 +61,6 @@ public static class Course
             strings.SelectMany(s => new[] { At(s, 0, "Open note"), At(s, 12, "One octave higher") }));
 
         group = "Fretboard";
-        foreach (int s in strings)
-        {
-            string label = instrument.StringLabel(s);
-            Add($"[{label}] string · natural notes", "Walk up to the double dots at fret 12. [B] to [C] and [E] to [F] are one fret apart. All other neighboring natural notes are two frets apart.",
-                Enumerable.Range(0, 13).Where(f => !Notes.Name(instrument.Open[s] + f).Contains('♯'))
-                    .Select(f => At(s, f, "Natural note")));
-            Add($"[{label}] string · all notes", "Move one fret at a time. A sharp raises a note one fret and a flat lowers it one. For example, [F♯] and [G♭] share a fret.",
-                Enumerable.Range(0, 13).Select(f => At(s, f, "Chromatic step")));
-        }
         for (int start = 0; start <= instrument.Frets; start = start == 0 ? 5 : start + 4)
         {
             int end = start == 0 ? 4 : start + 3;

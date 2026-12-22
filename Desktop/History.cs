@@ -43,7 +43,8 @@ public partial class MainWindow
                 Foreground = Color("#59697E"),
                 Margin = new(0, 5, 0, 0),
                 Text = $"{r.Correct}/{r.Played} correct   ·   {r.Completions} complete" +
-                    (r.Completions > 0 ? $"   ·   Best first try {r.BestUnaided}/{unit.Steps.Length}" : "")
+                    (unit.Speed != null ? $"   ·   Best on time {r.BestOnTime}/{unit.Steps.Length}" :
+                     r.Completions > 0 ? $"   ·   Best first try {r.BestUnaided}/{unit.Steps.Length}" : "")
             });
             var button = new Button { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 7) };
             button.Click += (_, _) =>

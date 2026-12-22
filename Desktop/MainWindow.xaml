@@ -59,6 +59,7 @@
     <StackPanel Margin="32,22,32,15" MaxWidth="1190">
      <DockPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+       <StackPanel x:Name="StringPath" Orientation="Horizontal" Margin="0,0,13,0"/>
        <ComboBox x:Name="Frets" Width="118" Margin="0,0,14,0" ToolTip="Number of frets on this instrument" AutomationProperties.Name="Number of frets" SelectionChanged="ChangeFrets"/>
        <StackPanel x:Name="KeyArea" Orientation="Horizontal" Margin="0,0,18,0">
         <TextBlock Text="Key" Margin="0,0,9,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontWeight="SemiBold"/>
@@ -77,6 +78,14 @@
       <StackPanel>
        <DockPanel Margin="22,12,22,14" MinHeight="84">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+         <StackPanel x:Name="Pace" Margin="0,0,15,0" VerticalAlignment="Center" MinWidth="138">
+          <TextBlock x:Name="SpeedScore" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+          <TextBlock x:Name="TimeLeft" Foreground="{StaticResource Muted}" FontSize="13" HorizontalAlignment="Right"/>
+          <ProgressBar x:Name="Remaining" Height="5" Margin="0,5,0,0" BorderThickness="0" Maximum="1" Foreground="#116750" Background="#E5EBF2"/>
+         </StackPanel>
+         <Button x:Name="Retry" Click="Restart" Style="{StaticResource Primary}" Content="Retry speed check"/>
+         <Button x:Name="Continue" Click="Advance" Style="{StaticResource Primary}" Content="Next lesson  →"/>
+         <Button x:Name="BeginRound" Style="{StaticResource Primary}" Click="StartRound"/>
          <Button x:Name="Reveal" Click="Hint" Margin="0,0,10,0"/>
          <Button x:Name="Hear" Click="Listen"/>
         </StackPanel>
@@ -135,7 +144,6 @@
      <WrapPanel x:Name="Sequence"/>
      <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
       <Button x:Name="Review" Click="RepeatMisses" Margin="0,0,10,0" Content="Review tricky notes"/>
-      <Button x:Name="Continue" Click="Advance" Style="{StaticResource Primary}" Content="Next lesson  →"/>
      </StackPanel>
      <TextBlock x:Name="Warning" TextWrapping="Wrap" Foreground="{StaticResource Rust}"/>
     </StackPanel>

@@ -30,8 +30,27 @@ public sealed class Profile
     [System.Text.Json.Serialization.JsonIgnore]
     public NoteNames Names => new(UseSolfege);
     public Dictionary<string, int> Seeds { get; set; } = [];
-    public string Lesson { get; set; } = "Open strings";
+    public string Lesson { get; set; } = "";
+    public int CourseVersion { get; set; }
     public Dictionary<string, Record> History { get; set; } = [];
+
+    public void UpgradeFoundations()
+    {
+        if (CourseVersion >= 1) return;
+        foreach (var instrument in Instrument.Library)
+        {
+            var units = Course.Build(instrument, 0, 0).Where(l => l.Group == "Foundations").ToArray();
+            foreach (var unit in units.Where(l => l.FoundationString != null && !l.Recall))
+            {
+                string old = $"{instrument.Id}/Fretboard/{unit.Title}";
+                if (History.TryGetValue(old, out var record) && History.TryAdd($"{instrument.Id}/Foundations/{unit.Title}", record))
+                    History.Remove(old);
+            }
+            if (InstrumentId == instrument.Id && units.Any(l => l.Title == Lesson && l.FoundationString == null))
+                Lesson = units[0].Title;
+        }
+        CourseVersion = 1;
+    }
 
     public Record For(Lesson lesson)
     {
@@ -58,11 +77,15 @@ public sealed class ProfileStore(string folder)
             {
                 var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path));
                 if (p is { FretCounts: not null, Seeds: not null, Audio: not null, History: not null, Key: >= 0 and < 12 } &&
-                    p.History.Values.All(r => r?.Take is { Misses: not null, Reveals: not null })) return p;
+                    p.History.Values.All(r => r?.Take is { Misses: not null, Reveals: not null, Late: not null }))
+                {
+                    p.UpgradeFoundations();
+                    return p;
+                }
             }
             catch (JsonException) { }
         }
-        return new();
+        return new() { CourseVersion = 1 };
     }
 
     public void Save(Profile p)

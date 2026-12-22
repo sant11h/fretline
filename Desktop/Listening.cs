@@ -12,7 +12,7 @@ public partial class MainWindow
     Practice? referenceRun;
     void Arm()
     {
-        int? target = !playing && !modal && !run.Finished && (!lesson.Ear || run.Heard) ? run.Midi : null;
+        int? target = !Waiting && !playing && !modal && !run.Finished && (!lesson.Ear || run.Heard) ? run.Midi : null;
         engine.Control(new(++epoch, true, playing, true, target));
     }
 
@@ -20,17 +20,29 @@ public partial class MainWindow
     {
         Arm();
         RefreshMonitorAction();
+        BeginRound.IsEnabled = Connected && !modal;
         Connect.Content = Label(Connected ? "\uE71A" : "\uE720", Connected ? "Stop listening" : "Start listening");
         Connect.Background = Color(Connected ? "#116750" : "#192538");
         Connect.ToolTip = Connected ? $"{engine.Diagnostics?.Device}  ·  Input {engine.Diagnostics?.Channel}" : "Choose an input and play";
         if (!Connected) Meter(null);
         if (playing) Status("Listen first", "Scoring pauses during playback.");
+        else if (run.Goal is { } goal && run.Finished)
+        {
+            string next = course[Array.IndexOf(course, lesson) + 1].DisplayTitle(Names);
+            Status(run.Passed ? "Speed check passed" : "Keep practising",
+                run.Passed ? $"Next up  ·  {next}" : $"Aim for {goal.Required} on time. Review the orange notes or try a new shuffle.",
+                run.Passed ? 1 : 2);
+        }
         else if (run.Finished)
             Status(run.Take.Review == null ? "Lesson complete" : "Review complete",
                 $"{run.Count} correct in {run.Take.Attempts} plucks. " +
                 (run.NeedsReview ? "Review the notes you missed or revealed." : "Every note on the first try."), 1);
         else if (!Connected)
             Status("Ready when you are", "Select Start listening to practice with your instrument.");
+        else if (Waiting) Status(countInEnd == null ? "Ready for the speed check" : "Get ready",
+            countInEnd == null ? "Start the round when you’re ready. You’ll get a two-second count-in." : "Watch for the first note.");
+        else if (lesson.FoundationString != null && !lesson.Recall && run.Take.Index == 0 && run.Current.Place.Fret == 0)
+            Status("Play the open string", "Then press just behind each marked fret. Mute the string between notes.");
         else if (lesson.Ear && !run.Heard) Status("Listen to the reference", "Press Listen, then play your answer.");
         else Status("Listening", "Pluck one note at a time. Mute between notes.");
     }
@@ -66,10 +78,12 @@ public partial class MainWindow
             RefreshMonitorAction();
         if (playing || modal || epoch != e.Generation) return;
         Meter(e);
-        if (e is not { Stable: true, Frame: { } p }) return;
+        if (Waiting || e is not { Stable: true, Frame: { } p }) return;
+        if (e.TimestampMs < promptStart) return;
+        double? response = run.Take.ElapsedMs + (e.TimestampMs - promptStart);
         var expected = run.Midi;
         var previous = run.Current;
-        Result result = run.Play(p.Midi);
+        Result result = run.Play(p.Midi, response);
         if (result == Result.Ignored) return;
         if (result == Result.Wrong)
         {
@@ -84,13 +98,31 @@ public partial class MainWindow
         else
         {
             if (lesson.Recall) labels = false;
+            if (run.Goal != null)
+            {
+                if (run.Finished)
+                {
+                    StopClock();
+                    if (run.Passed)
+                    {
+                        UpdateUnlocks();
+                        RefreshNoteNames();
+                    }
+                }
+                else promptStart = NativeClock.NowMs;
+            }
             Draw();
             Ready();
             string played = NoteName(previous) + Octave(previous);
             if (!run.Finished)
             {
                 string tip = lesson.Ear ? "Press Listen for the next sound." : $"Next up  ·  {NoteName(run.Current)}{Octave(run.Current)}";
-                Status($"Correct  ·  {played}" + (previous.Reference != null ? $"  ·  {previous.Role}" : ""), tip, 1);
+                if (run.Goal != null)
+                {
+                    bool scored = run.OnTime(run.Take.Index - 1);
+                    Status($"{played}  ·  {response / 1000:F1} s" + (scored ? "  ·  On time" : "  ·  Review later"), tip, scored ? 1 : 0);
+                }
+                else Status($"Correct  ·  {played}" + (previous.Reference != null ? $"  ·  {previous.Role}" : ""), tip, 1);
             }
             else if (previous.Reference != null) Detail.Text = $"{played}  ·  {previous.Role}.  " + Detail.Text;
         }
@@ -118,6 +150,7 @@ public partial class MainWindow
     }
     void Disconnect()
     {
+        PauseRound();
         try { engine.Close(); }
         catch (Exception ex) { Warning.Text = ex.Message; }
         Ready();

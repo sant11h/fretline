@@ -1,6 +1,6 @@
 # Fretline
 
-An offline Windows instrument trainer. Start on a four-string bass and play through 58 guided lessons with a 24-fret neck. Five-string bass and guitar are also available.
+An offline Windows instrument trainer. Start on a four-string bass and play through 66 lessons with a 24-fret neck. Five-string bass and guitar are also available.
 
 ![D Dorian practice screen](docs/mode.png)
 
@@ -9,7 +9,7 @@ An offline Windows instrument trainer. Start on a four-string bass and play thro
 1. Run **Start-Fretline.cmd** or **artifacts/Fretline/Fretline.exe**. The published x64 folder includes .NET. Keep its files together.
 2. Choose **Start listening**. Select your physical input and channel. For a MiniFuse, choose its ASIO driver and the jack where the bass is connected. A Windows microphone or interface via WASAPI also works.
 3. Choose **Apply and listen**. Play each open string and check the tuner. The standard bass pitches are E1, A1, D2 and G2. A reading near zero cents means you're in tune. If soft plucks fail, lower the threshold. Raise it if touching the frets triggers attempts. Press **Done** to begin scoring.
-4. In **Foundations → Open strings**, play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
+4. In **Foundations**, start with natural notes on the lowest string (E or Mi on four-string bass). Play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
 5. Under **Fretboard**, set the number of frets to match your instrument. The default is 24. The lesson selector in the top bar lists the exercises in each section.
 
 Use headphones for ear training. With ASIO active, references follow the playback device selected in Monitor. With Windows capture they use the default playback device.
@@ -54,8 +54,8 @@ Pluck one open string. **Auto** tracks the nearest note. Select a string to lock
 
 | Section | Play |
 | --- | --- |
-| Foundations | Open strings, fret placement, string crossing and octaves |
-| Fretboard | Natural notes and chromatic runs on each string, then shuffled recall across every fret |
+| Foundations | Learn and recall notes on one string at a time, then combine strings and compare octaves |
+| Fretboard | Shuffled recall across strings in small sections covering every fret |
 | Intervals | Root, interval and return for all 12 distances up to an octave |
 | Triads | Major, minor, diminished, augmented, major inversions and a dominant seventh |
 | Scales | Major, natural minor, both pentatonics, blues and harmonic minor |
@@ -63,7 +63,16 @@ Pluck one open string. **Auto** tracks the nearest note. Select a string to lock
 | Ear training | Echo a hidden string or hear a pair and find the second note by ear |
 | Bass lines | Root and fifth, a walking line and a minor groove |
 
-Change keys to transpose the patterns. Green marks the shape and orange marks the current target. Click any fret to audition it or use **Hear sequence**. Playback pauses scoring. In ear lessons, press **Listen** before each answer. Restart reshuffles recall and ear exercises.
+**Working through Foundations**
+
+1. Start on the thickest string. Follow the natural notes to fret 12, then play every fret including the sharps. The pattern repeats an octave higher after fret 12.
+2. Find the same notes in shuffled order without a time limit. Use **Show fret** if you get stuck.
+3. Select **Start listening**, then **Start round** in the speed check. After a two-second count-in, each note gets four seconds. Play at least 11 of the 13 pitches correctly on the first try without hints and within the time limit. The clock uses the detected pluck time. A late answer stays on screen until you play it.
+4. Review orange notes without a timer or retry with a fresh shuffle. A full passing round unlocks the next string for that instrument. After the last string, **Mix** covers open strings, fret placement, string crossings and octave landmarks.
+
+The lesson selector lists available exercises. Previously played exercises stay accessible, and practice history follows the moved lessons. Other sections are always open.
+
+Change keys to transpose the patterns. Green marks the shape and orange marks the current target. Outside a speed check, click any fret to audition it or use **Hear sequence** in guided lessons. Playback pauses scoring. In ear lessons, press **Listen** before each answer. Restart reshuffles recall and ear exercises.
 
 Accuracy counts all detected attempts. First-try results exclude missed or revealed steps. Finishing in any key completes that lesson in the course, while history separates keys and instruments. Progress, selected input and preferences stay in `%LOCALAPPDATA%\Fretline\practice.json` with a previous-save backup. No recorded audio leaves memory.
 

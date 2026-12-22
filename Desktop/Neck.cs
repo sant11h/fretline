@@ -23,6 +23,7 @@ public sealed class Neck : FrameworkElement
     Instrument instrument = Instrument.Library[0];
     Position? target, hover;
     int first;
+    int? focusString;
     bool labels;
     string spelling = "";
     NoteNames names;
@@ -35,9 +36,11 @@ public sealed class Neck : FrameworkElement
     double Y(int s) => (instrument.Open.Length - s - .5) * Spacing;
     public event Action<Position>? Audition;
     public event Action<Position?>? Inspect;
-    public void Set(Instrument model, Position? place, bool all, int focus, string name, IReadOnlyDictionary<Position, string> pattern, NoteNames noteNames)
+    public void Set(Instrument model, Position? place, bool all, int focus, string name, IReadOnlyDictionary<Position, string> pattern, NoteNames noteNames, int? singleString)
     {
         instrument = model;
+        focusString = singleString;
+        if (!IsHitTestVisible) Hover(null);
         spelling = name;
         names = noteNames;
         shape = pattern;
@@ -128,7 +131,10 @@ public sealed class Neck : FrameworkElement
         var metal = Metal(false);
         for (int s = 0; s < instrument.Open.Length; s++)
         {
+            if (focusString != null && focusString != s) dc.PushOpacity(.45);
             double y = Y(s), thick = 5.5 - 3.4 * s / (instrument.Open.Length - 1);
+            if (focusString == s)
+                dc.DrawRoundedRectangle(Paint.Color("#39F99151"), null, new(4, y - 17, Nut + w - 4, 34), 15, 15);
             dc.DrawRectangle(Paint.Color("#70000000"), null, new(Nut, y + 2 - thick / 2, w, thick + 1));
             dc.DrawRectangle(metal, null, new(Nut, y - thick / 2, w, thick));
             var wound = new Pen(Paint.Color("#550E1324"), thick * .68) { DashStyle = new DashStyle([.25, .45], 0) };
@@ -148,6 +154,7 @@ public sealed class Neck : FrameworkElement
                 string label = active ? spelling : chordTone ?? names.Pitch(instrument.Pitch(p), false);
                 Text(label, x, y - .5, active || over ? "#171F2D" : "#F0F3F6", label.Length >= 4 ? 10 : active && label.Length < 3 ? 15 : 12, true);
             }
+            if (focusString != null && focusString != s) dc.Pop();
         }
     }
 }

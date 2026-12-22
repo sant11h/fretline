@@ -72,6 +72,67 @@ public partial class MainWindow
             Directory.CreateDirectory(path);
             Check(profile.InstrumentId == "bass4" && run.Midi == 28, "Default bass");
             Snapshot("practice");
+            Check(lesson.Title == "E string · natural notes" && Picker.Items.Count == 4 && !((Button)StringPath.Children[1]).IsEnabled,
+                "Only the lowest string starts unlocked");
+            var legacy = new Profile { Lesson = "Octave landmarks" };
+            var oldRecord = new Music.Record { Completions = 1, Played = 9, Take = new() { Index = 3 } };
+            legacy.History["bass4/Fretboard/E string · natural notes"] = oldRecord;
+            legacy.UpgradeFoundations();
+            Check(legacy.Lesson == lesson.Title && legacy.For(lesson) == oldRecord && legacy.History.Count == 1, "Keep old string progress");
+            LoadLesson("A string · speed check");
+            Check(lesson.FoundationString == 0, "Locked lesson cannot be opened by title");
+            Picker.SelectedIndex = 3;
+            Pluck(run.Midi);
+            Check(Waiting && run.Take.Attempts == 0 && Note.Text == "?" && !Next.IsEnabled, "Wait for explicit round start");
+
+            void BeginSyntheticRound()
+            {
+                CountIn();
+                Pluck(run.Midi);
+                Check(Waiting && Note.Text == "?", "Hide target during count-in");
+                countInEnd = 0;
+                TickRound();
+            }
+            void TimedAnswer(double ms)
+            {
+                double timestamp = promptStart!.Value + ms;
+                Receive(new(epoch, new(run.Midi, 0, 0, 1, .2), true, timestamp, timestamp + 100, .2, "attack"));
+            }
+            BeginSyntheticRound();
+            TimedAnswer(4000);
+            promptStart -= 1500;
+            modal = true;
+            modal = false;
+            Save();
+            var paused = store.Load().For(lesson).Take;
+            Check(paused.Index == 1 && paused.ElapsedMs >= 1500 && !countdown.IsEnabled, "Save elapsed time when a dialog pauses a prompt");
+            Check(run.Score == 1 && Waiting && Note.Text == "?", "Use pluck time and hide paused prompt");
+            BeginSyntheticRound();
+            TimedAnswer(2600);
+            Check(run.Take.Late.SequenceEqual([1]) && run.Take.ElapsedMs == 0, "Resuming a prompt preserves time already used");
+            Hint(this, new());
+            TimedAnswer(100);
+            Snapshot("speed");
+            TimedAnswer(4010);
+            while (!run.Finished) TimedAnswer(500);
+            Check(run.Score == 10 && !Next.IsEnabled && Retry.IsVisible && store.Load().For(lesson).Completions == 0,
+                "Failed check keeps next string locked");
+            Snapshot("retry");
+            Review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(run.Count == 3 && run.Goal == null && !Next.IsEnabled, "Review missed and hinted notes without a timer");
+            while (!run.Finished) Pluck(run.Midi);
+            Check(!Next.IsEnabled && Retry.IsVisible, "Return from review to a full speed check");
+            Retry.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(Waiting && run.Take.Index == 0, "New shuffle waits for start");
+            for (int s = 0; s < instrument.Open.Length; s++)
+            {
+                Picker.SelectedIndex = 4 * s + 3;
+                BeginSyntheticRound();
+                while (!run.Finished) TimedAnswer(3999);
+                Check(run.Passed && Next.IsEnabled && store.Load().For(lesson).Completions == 1, "Pass unlocks stage " + (s + 2));
+                Continue.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            Check(lesson.Title == "Open strings", "Mixed practice follows all four strings");
             var tuneInteraction = Dispatcher.InvokeAsync(() =>
             {
                 var dialog = tuner ?? throw new Exception("Tuner did not open");
@@ -154,12 +215,14 @@ public partial class MainWindow
             Check(Note.Text.StartsWith("Re♭"), "Enharmonic target in fixed Do");
             Labels.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Snapshot("solfege-board");
-            nav["Fretboard"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            nav["Foundations"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Snapshot("foundations");
             Check(TitleText.Text == "Mi string · natural notes" && Guide.Text.Contains("Si to Do"), "Translated lesson and guide");
             Picker.SelectedItem = "Mi string · all notes";
             Check(lesson.Title == "E string · all notes" && Guide.Text.Contains("Fa♯ and Sol♭"), "Canonical lesson selection");
             await SelectNames(false);
             Check(!store.Load().UseSolfege && TitleText.Text == lesson.Title && Note.Text == "E1", "Switch back to letters");
+            nav["Fretboard"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Picker.SelectedItem = "Find notes · frets 21–24";
             Check(lesson.Recall && !run.ShowPosition, "Hidden fingering");
             Frets.SelectedIndex = 3;
@@ -170,7 +233,12 @@ public partial class MainWindow
             InstrumentPicker.SelectedIndex = 1;
             Check(run.Midi == 23, "Five-string bass");
             InstrumentPicker.SelectedIndex = 2;
-            Check(run.Midi == 40 && run.Count == 6, "Guitar");
+            Check(run.Midi == 40 && run.Count == 8 && Picker.Items.Count == 4, "Guitar");
+            double originalWidth = Width;
+            Width = MinWidth;
+            Picker.SelectedIndex = 3;
+            Snapshot("small-check");
+            Width = originalWidth;
             nav["Ear training"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Picker.SelectedItem = "Descending intervals";
             Pluck(run.Midi);

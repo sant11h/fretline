@@ -114,6 +114,17 @@ internal static class Program
                 Assert(lessons.Where(l => l.Recall).SelectMany(l => l.Steps).Select(t => t.Place).ToHashSet()
                     .SetEquals(instrument.Positions), "Every position in recall");
                 Assert(lessons.Count(l => l.Group == "Modes") == 7, "Seven modes");
+                int stringCount = instrument.Open.Length;
+                Assert(lessons[stringCount * 4].Title == "Open strings", "String work precedes mixed practice");
+                for (int s = 0; s < stringCount; s++)
+                {
+                    var stages = lessons.Skip(s * 4).Take(4).ToArray();
+                    Assert(stages.All(l => l.Group == "Foundations" && l.FoundationString == s && l.Steps.All(t => t.Place.String == s))
+                        && stages[0].Steps.Length == 8 && !stages[1].Recall && stages[2].Recall && stages[2].Speed == null
+                        && stages[3].Recall && stages[3].Speed != null, "Guided, recall, speed on one string");
+                    Assert(stages.Skip(1).All(l => l.Steps.Select(t => t.Place.Fret).Order().SequenceEqual(Enumerable.Range(0, 13))),
+                        "Every fret in first octave");
+                }
                 foreach (var lesson in lessons)
                 {
                     var rec = new Record();
@@ -137,7 +148,7 @@ internal static class Program
                         Assert(run.Play(run.Midi + 12) == Result.Wrong, "Reject octave errors");
                         Assert(run.Play(run.Midi) == (run.Finished ? Result.Finished : Result.Correct), "Advance");
                     }
-                    Assert(run.Finished && rec.Completions == 1 && run.Unaided == 0 && run.Play(0) == Result.Ignored, "Finish once");
+                    Assert(run.Finished && rec.Completions == (lesson.Speed == null ? 1 : 0) && run.Unaided == 0 && run.Play(0) == Result.Ignored, "Finish once");
                     run.Restart(true);
                     Assert(run.Count == lesson.Steps.Length && !run.Finished, "Restart misses");
                 }
@@ -147,6 +158,28 @@ internal static class Program
         var lowString = library.Single(l => l.Title == "E string · natural notes");
         Assert(lowString.DisplayTitle(fixedDo) == "Mi string · natural notes" &&
             lowString.DisplayGuide(fixedDo).Contains("Si to Do and Mi to Fa"), "Fixed Do lesson text");
+        var timed = library.First(l => l.Speed != null);
+        var scores = new Record();
+        var check = new Practice(bass, timed, scores);
+        check.Play(check.Midi + 1, 50);
+        check.Play(check.Midi, 4500);
+        check.Reveal();
+        check.Play(check.Midi, 1);
+        check.Play(check.Midi, 4001);
+        while (!check.Finished) check.Play(check.Midi, 4000);
+        Assert(!check.Passed && check.Score == 10 && scores.Completions == 0 && scores.BestOnTime == 10, "Ten on time does not pass");
+        check.Restart(true);
+        Assert(check.Count == 3 && check.Goal == null, "Review includes late answers once and has no deadline");
+        while (!check.Finished) check.Play(check.Midi);
+        Assert(!check.Passed && scores.Completions == 0, "Review cannot unlock");
+        check.Restart();
+        check.Play(check.Midi);
+        check.Play(check.Midi, 4001);
+        while (!check.Finished) check.Play(check.Midi, 4000);
+        Assert(check.Passed && check.Score == 11 && scores.BestOnTime == 11 && scores.Completions == 1, "Pass at exact time and score boundary");
+        check.Restart();
+        while (!check.Finished) check.Play(check.Midi);
+        Assert(!check.Passed && scores.BestOnTime == 11 && scores.Completions == 1, "Missing times never count or erase past success");
         var major = library.Single(l => l.Title == "Major triad");
         var trial = new Practice(bass, major, new());
         Assert(major.Steps.Select(t => t.Spelling).SequenceEqual(["C", "E", "G", "E", "C"]), "C major");
