@@ -12,7 +12,7 @@ An offline Windows instrument trainer. Start on a four-string bass and play thro
 4. In **Foundations → Open strings**, play the orange target. Pluck one note at a time and mute between notes. A miss leaves the target in place. A correct pitch advances immediately. Use **Review tricky notes** after finishing to repeat misses and reveals.
 5. Under **Fretboard**, set the number of frets to match your instrument. The default is 24. The lesson selector in the top bar lists the exercises in each section.
 
-Use headphones for ear training. With ASIO active, references play through the first output pair. Otherwise they use Windows default playback.
+Use headphones for ear training. With ASIO active, references follow the playback device selected in Monitor. With Windows capture they use the default playback device.
 
 ### Configuration
 
@@ -24,10 +24,13 @@ Open [Configuration → Display → Note names](docs/configuration.png). Choose 
 
 1. Unplug any test cable between the headphone jack and an input. Connect your bass to an instrument input and your headphones to the interface. Start with the output levels down. On MiniFuse, turn Monitor Mix fully toward USB to avoid doubling the bass.
 2. Close the standalone amp app. In **Configuration → Audio**, choose the MiniFuse ASIO driver, set the physical channel and select **Apply and listen**. Check the tuner as you play. Try 64 frames for low latency, then 128 or 256 if the sound breaks up.
-3. Open [Configuration → Monitor](docs/monitor.png). Choose **Clean** for the original signal, or **Gateway → Open Gateway** to load a `.nam` amp model and a `.wav` cabinet impulse response in Gateway. Use the IR only if you need cabinet simulation. Close the editor when you're done.
-4. Select **Enable monitor** and raise the headphone level gradually while playing. **Done** returns to practice with the sound running. Use **Mute Gateway** or **Mute monitor** in the sidebar to silence it immediately. Reopen Configuration to edit the sound while monitoring.
+3. Open [Configuration → Monitor](docs/monitor.png). Select **ASIO outputs 1–2** for the interface headphone jack and lowest latency. For a USB headset, choose its Windows playback device instead. This adds some delay. Use **Test sound** to check the destination with one quiet note. It bypasses the amp, mute and monitor volume.
+4. Choose **Clean** for the original signal, or **Gateway → Open Gateway** to load a `.nam` amp model and a `.wav` cabinet impulse response in Gateway. Use the IR only if you need cabinet simulation. Close the editor when you're done.
+5. Select **Enable monitor** and raise the headphone level gradually while playing. **Done** returns to practice with the sound running. Use **Mute Gateway** or **Mute monitor** in the sidebar to silence it immediately. Reopen Configuration to edit the sound while monitoring.
 
-Software monitoring requires ASIO outputs 1–2. WASAPI can still capture and score. The monitor slider starts at −18 dB and leaves lesson tones and detection unchanged. Changing the sound source, reconnecting or reopening the app starts muted. Fretline saves your choice and volume with your profile, and stores the plug-in state in `%LOCALAPPDATA%\Fretline\gateway.state` on normal disconnect or exit. Keep the model and IR files in place.
+Software monitoring requires a duplex ASIO input with stereo outputs. WASAPI capture can still score. The monitor slider starts at −18 dB and leaves lesson tones and detection unchanged. Changing the sound source or playback device, reconnecting or reopening the app starts muted. Fretline saves your choices and volume with your profile, and stores the plug-in state in `%LOCALAPPDATA%\Fretline\gateway.state` on normal disconnect or exit. Keep the model and IR files in place.
+
+If you hear nothing, check the meters. **Input** shows the clean signal and **Output** shows the mix Fretline sends to the selected device. If only the input moves, check that the monitor is on and try Clean. If both meters move but Test sound is silent, check the selected device, its volume and the physical headphone connection.
 
 Gateway is optional. Install the Windows x64 [Gateway VST3](https://www.neuralampmodeler.com/gateway) in the default location `C:\Program Files\Common Files\VST3\Gateway.vst3`. Fretline ships without models, IRs or the plug-in itself.
 

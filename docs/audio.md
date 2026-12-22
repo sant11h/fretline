@@ -18,7 +18,9 @@ A native C++ or Rust implementation could avoid managed garbage collection in DS
 
 ## ASIO monitoring
 
-The duplex callback queues the dry instrument for pitch analysis first. In the same block it sends the selected input to both sides of the clean monitor or through one Gateway VST3 instance. It applies a gain ramp, mixes reference samples separately and bounds the result on outputs 1–2. Monitoring never waits for a stable pitch. Processing must fit within the device buffer, so recheck the buffer size when loading a CPU-intensive model.
+The duplex callback queues the dry instrument for pitch analysis first. In the same block it sends the selected input to both sides of the clean monitor or through one Gateway VST3 instance. It applies a gain ramp, mixes reference samples separately and bounds the stereo result. Monitoring never waits for a stable pitch. Processing must fit within the device buffer, so recheck the buffer size when loading a CPU-intensive model.
+
+The default route writes directly to ASIO outputs 1–2. When a Windows endpoint is selected, the callback queues the stereo mix for shared WASAPI playback and clears the ASIO outputs to avoid doubling. The single-writer, single-reader queue inserts silence on underrun and discards stale samples after a stall. The second device adds buffering and has an independent clock. Windows can convert between the source and endpoint formats. The meters measure block peaks before capture processing and after mixing, ahead of the playback device.
 
 The UI thread loads the optional VST3 and owns its editor. While the editor is open the processor can meter input even when muted. Muting discards both processed channels before mixing the lesson audio. A managed processing exception mutes the monitor and leaves the clean detector running. The plug-in runs in-process, so a native crash can still close Fretline. The editor closes before the driver stops, then Fretline saves the plug-in state and disposes it.
 

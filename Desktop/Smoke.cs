@@ -146,6 +146,14 @@ public partial class MainWindow
             Check(profile.MonitorDb == -25 && !profile.PreferGateway && !settings.MonitorSwitch.IsEnabled, "Offline monitoring controls");
             settings.Gateway.IsChecked = true;
             Check(profile.PreferGateway && !settings.EditorButton.IsEnabled, "Gateway preference");
+            Check(!settings.TestOutput.IsEnabled && settings.Outputs.SelectedIndex == 0, "Default ASIO playback");
+            if (settings.Outputs.Items.Count > 1)
+            {
+                settings.Outputs.SelectedIndex = 1;
+                Check(profile.OutputId != null && settings.OutputHint.Text.Contains("Windows"), "Windows output selection");
+                settings.Outputs.SelectedIndex = 0;
+                Check(profile.OutputId == null, "Restore ASIO output");
+            }
             Snapshot("monitor", settings);
             if (Environment.GetCommandLineArgs().Contains("--gateway"))
             {

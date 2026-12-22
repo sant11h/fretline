@@ -13,6 +13,7 @@ public sealed class Profile
     public Instrument Configure(Instrument model) =>
         model with { Frets = Math.Clamp(FretCounts.GetValueOrDefault(model.Id, model.Frets), 17, model.Frets) };
     public int Key { get; set; }
+    public string? OutputId { get; set; }
     public double MonitorDb { get; set; } = -18;
     public bool PreferGateway { get; set; } = GatewayEffect.Installed;
     public bool UseSolfege { get; set; }

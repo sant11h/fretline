@@ -101,7 +101,7 @@ public partial class MainWindow
     {
         if (Connected) { Disconnect(); return; }
         if (profile.Audio.DeviceId == null) { Configure(sender, e); return; }
-        try { engine.Open(profile.Audio); Ready(); }
+        try { engine.Open(profile.Audio, profile.OutputId); Ready(); }
         catch (Exception ex) { OpenSettings(ex.Message); }
     }
     void Disconnect()

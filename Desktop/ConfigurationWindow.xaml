@@ -106,34 +106,45 @@
         </StackPanel>
        </Border>
        <TextBlock x:Name="Info" Style="{StaticResource Body}" Margin="0,10,0,8" MinHeight="44"/>
-       <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Scoring pauses here. Reference audio plays through ASIO outputs 1–2 or the Windows default output."/>
+       <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Scoring pauses here. Choose your ASIO playback destination in Monitor. Windows capture uses the default output."/>
      </StackPanel>
     </ScrollViewer>
    </TabItem>
    <TabItem Header="Monitor" x:Name="MonitorTab">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <StackPanel Margin="0,8,0,16" TextElement.Foreground="{StaticResource Ink}">
-      <TextBlock Text="Hear your instrument" FontSize="19" FontWeight="SemiBold"/>
-      <TextBlock Style="{StaticResource Body}" Margin="0,6,0,16" Text="Choose the sound you hear on ASIO outputs 1–2. Lessons and the tuner always use the clean input."/>
-      <RadioButton x:Name="Clean" GroupName="Sound" AutomationProperties.Name="Clean">
-       <StackPanel>
+      <TextBlock Text="Playback device" FontSize="18" FontWeight="SemiBold"/>
+      <DockPanel Margin="0,7,0,4">
+       <Button x:Name="TestOutput" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Test sound" Click="TestPlayback" ToolTip="Play a short reference note, even when the instrument is muted"/>
+       <ComboBox x:Name="Outputs" AutomationProperties.Name="Playback device" DisplayMemberPath="Label"/>
+      </DockPanel>
+      <TextBlock x:Name="OutputHint" Style="{StaticResource Body}" FontSize="13" Margin="0,0,0,10"/>
+      <UniformGrid Rows="1">
+       <RadioButton x:Name="Clean" GroupName="Sound" AutomationProperties.Name="Clean" Margin="0,0,5,0">
         <TextBlock Text="Clean" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="Hear the input without effects." Style="{StaticResource Body}" Margin="0,3,0,0"/>
-       </StackPanel>
-      </RadioButton>
-      <RadioButton x:Name="Gateway" GroupName="Sound" Margin="0,9,0,0" AutomationProperties.Name="Gateway">
-       <StackPanel>
+       </RadioButton>
+       <RadioButton x:Name="Gateway" GroupName="Sound" Margin="5,0,0,0" AutomationProperties.Name="Gateway">
         <TextBlock Text="Gateway" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="Load a .nam amp model and a .wav cabinet IR." Style="{StaticResource Body}" Margin="0,3,0,0"/>
-       </StackPanel>
-      </RadioButton>
-      <Border CornerRadius="10" Padding="16" Background="#F4F6F9" Margin="0,14,0,12">
+       </RadioButton>
+      </UniformGrid>
+      <TextBlock x:Name="SoundHint" Style="{StaticResource Body}" FontSize="13" Margin="0,6,0,10"/>
+      <Border CornerRadius="10" Padding="16" Background="#F4F6F9" Margin="0,0,0,12">
        <StackPanel>
         <DockPanel>
          <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource Rust}"/>
          <TextBlock Text="Monitor volume" FontWeight="SemiBold"/>
         </DockPanel>
         <Slider x:Name="Volume" Minimum="-60" Maximum="0" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,9,0,12" AutomationProperties.Name="Monitor volume"/>
+        <Grid Margin="0,0,0,12">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition/><ColumnDefinition Width="85"/></Grid.ColumnDefinitions>
+         <Grid.RowDefinitions><RowDefinition Height="25"/><RowDefinition Height="25"/></Grid.RowDefinitions>
+         <TextBlock Text="INPUT" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+         <TextBlock Grid.Row="1" Text="OUTPUT" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+         <ProgressBar x:Name="InputMeter" Grid.Column="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="#118665"/>
+         <ProgressBar x:Name="OutputMeter" Grid.Column="1" Grid.Row="1" Height="7" Minimum="-72" Maximum="0" Value="-72" Foreground="#3A69BC"/>
+         <TextBlock x:Name="InputDb" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
+         <TextBlock x:Name="OutputDb" Grid.Column="2" Grid.Row="1" TextAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
+        </Grid>
         <StackPanel Orientation="Horizontal">
          <Button x:Name="MonitorSwitch" Style="{StaticResource Primary}" Click="ToggleMonitor"/>
          <Button x:Name="EditorButton" Margin="8,0,0,0" Content="Open Gateway" Click="EditGateway"/>
@@ -142,7 +153,7 @@
        </StackPanel>
       </Border>
       <TextBlock Style="{StaticResource Caption}" Text="BEFORE YOU LISTEN"/>
-      <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,5,0,0" Text="Remove any cable from output to input. Start with headphones at low volume. On MiniFuse, turn Monitor Mix to USB to avoid hearing the clean signal twice."/>
+      <TextBlock Style="{StaticResource Body}" FontSize="13" Margin="0,5,0,0" Text="Remove any loopback cable. Start with headphones low. On MiniFuse, turn Monitor Mix to USB. Test sound bypasses the amp and monitor volume."/>
      </StackPanel>
     </ScrollViewer>
    </TabItem>

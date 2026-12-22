@@ -32,6 +32,13 @@ public partial class ConfigurationWindow : Window
         Gateway.Checked += SelectSound;
         Volume.Value = profile.MonitorDb;
         Volume.ValueChanged += (_, _) => AdjustVolume();
+        var outputs = new List<DeviceInfo> { new("", "ASIO outputs 1–2  ·  Lowest latency", "asio") };
+        try { outputs.AddRange(AudioEngine.ListOutputs()); }
+        catch (Exception ex) { message ??= ex.Message; }
+        Outputs.ItemsSource = outputs;
+        Outputs.SelectedItem = outputs.FirstOrDefault(o => o.DeviceId == profile.OutputId) ?? outputs[0];
+        if (Outputs.SelectedIndex == 0) profile.OutputId = null;
+        Outputs.SelectionChanged += ChangeOutput;
         Closing += (_, _) => CloseEditor();
         Update(false);
         try
@@ -68,6 +75,7 @@ public partial class ConfigurationWindow : Window
     {
         if (engine.Monitor is { Failure: not null, Enabled: false } && MonitorSwitch.IsEnabled && profile.PreferGateway)
             RefreshMonitor();
+        if (MonitorTab.IsSelected) UpdateLevels();
         Level.Value = Math.Max(-60, 20 * Math.Log10(Math.Max(e.Rms, .000001)));
         Tuner.Text = $"{Level.Value:F0} dBFS" + (e.Frame is { } p ?
             $"     {profile.Names.Pitch(p.Midi)}    {p.Frequency:F1} Hz    {p.Cents:+0;-0;0} cents" : "     Pluck a string");
@@ -95,7 +103,7 @@ public partial class ConfigurationWindow : Window
             var settings = new AudioSettings(device.DeviceId, Channels.SelectedIndex + 1,
                 Buffers.IsEnabled ? sizes[Buffers.SelectedIndex] : 0, AttemptThresholdDb: Gate.Value);
             CloseEditor();
-            engine.Open(settings);
+            engine.Open(settings, profile.OutputId);
             profile.Audio = settings;
             Update(true);
         }
@@ -126,9 +134,54 @@ public partial class ConfigurationWindow : Window
         engine.Monitor?.SetVolume(Volume.Value);
     }
 
+    void ChangeOutput(object sender, SelectionChangedEventArgs e)
+    {
+        if (Outputs.SelectedItem is not DeviceInfo device) return;
+        string? id = device.Backend == "asio" ? null : device.DeviceId;
+        try
+        {
+            if (engine.Monitor != null) engine.SelectOutput(id);
+            profile.OutputId = id;
+            RefreshMonitor();
+        }
+        catch (Exception ex)
+        {
+            Outputs.SelectionChanged -= ChangeOutput;
+            Outputs.SelectedItem = Outputs.Items.Cast<DeviceInfo>().First(o => o.DeviceId == (engine.OutputId ?? ""));
+            Outputs.SelectionChanged += ChangeOutput;
+            RefreshMonitor();
+            MonitorInfo.Text = "Could not open playback device. " + ex.Message;
+        }
+    }
+
+    void TestPlayback(object sender, RoutedEventArgs e)
+    {
+        if (engine.Monitor == null) return;
+        try { engine.TestOutput(); }
+        catch (Exception ex) { MonitorInfo.Text = ex.Message; }
+    }
+
+    void UpdateLevels()
+    {
+        static void Show(float peak, ProgressBar meter, TextBlock label)
+        {
+            meter.Value = 20 * Math.Log10(Math.Max(peak, 0.000001f));
+            label.Text = meter.Value <= meter.Minimum ? "—" : $"{meter.Value:F0} dBFS";
+        }
+        Show(engine.Monitor?.InputPeak ?? 0, InputMeter, InputDb);
+        Show(engine.Monitor?.OutputPeak ?? 0, OutputMeter, OutputDb);
+    }
+
     void RefreshMonitor()
     {
         var monitor = engine.Monitor;
+        UpdateLevels();
+        TestOutput.IsEnabled = monitor != null;
+        OutputHint.Text = profile.OutputId == null ?
+            "Bass and lesson notes play through the interface headphone jack." :
+            "Bass and lesson notes play through Windows. This adds latency.";
+        SoundHint.Text = profile.PreferGateway ? "Open Gateway to load a .nam amp and optional .wav cabinet IR." :
+            "Hear the unprocessed input. The tuner always uses this signal.";
         bool active = monitor?.Enabled == true;
         bool amp = profile.PreferGateway;
         bool missing = amp && !GatewayEffect.Installed;
@@ -139,7 +192,7 @@ public partial class ConfigurationWindow : Window
         MonitorInfo.Text = missing ? "Install the 64-bit Gateway VST3 or choose Clean." :
             monitor == null ? "In Audio, select an ASIO device with stereo output and choose Apply and listen." :
             failed ? $"Gateway muted. Reconnect the input to retry. {monitor.Failure}" :
-            $"{(active ? "On" : "Muted")}  ·  {engine.Diagnostics!.Device}  ·  Input {engine.Diagnostics.Channel} → 1–2";
+            $"{(active ? "On" : "Muted")}  ·  {engine.Diagnostics!.Device}  ·  Input {engine.Diagnostics.Channel}";
     }
 
     void ToggleMonitor(object sender, RoutedEventArgs e)

@@ -10,6 +10,10 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
     volatile Exception? fault;
     volatile bool editing;
     float gain;
+    readonly float decay = MathF.Pow(10f, -1.5f * frames / sampleRate);
+    volatile float inputPeak, outputPeak;
+    public float InputPeak => inputPeak;
+    public float OutputPeak => outputPeak;
 
     public bool Enabled => route != Route.Muted;
     public bool UsingGateway => route == Route.Gateway;
@@ -50,6 +54,7 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
     public void Render(ReadOnlySpan<float> input, Span<float> left, Span<float> right, ReadOnlySpan<float> reference)
     {
         var current = route;
+        inputPeak = Math.Max(inputPeak * decay, Peak(input));
         // Let the editor meter input and apply parameter changes while muted.
         // In that case both processed buffers are discarded before mixing.
         if (current == Route.Gateway || (current == Route.Muted && editing && fault == null))
@@ -68,9 +73,11 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
             right.Clear();
             reference.CopyTo(left);
             reference.CopyTo(right);
+            outputPeak = Math.Max(outputPeak * decay, Peak(reference));
             return;
         }
 
+        float peak = 0;
         float target = volume;
         float step = 1f / (.005f * sampleRate);
         for (int i = 0; i < input.Length; i++)
@@ -79,7 +86,17 @@ public sealed class InstrumentMonitor(int sampleRate, int frames, string? stateF
             float tone = i < reference.Length ? reference[i] : 0;
             left[i] = Limit((current == Route.Clean ? input[i] : left[i]) * gain + tone);
             right[i] = Limit((current == Route.Clean ? input[i] : right[i]) * gain + tone);
+            peak = Math.Max(peak, Math.Max(Math.Abs(left[i]), Math.Abs(right[i])));
         }
+        outputPeak = Math.Max(outputPeak * decay, peak);
+    }
+
+    static float Peak(ReadOnlySpan<float> block)
+    {
+        float value = 0;
+        foreach (float sample in block)
+            if (float.IsFinite(sample)) value = Math.Max(value, Math.Abs(sample));
+        return value;
     }
 
     static float Limit(float sample) => float.IsFinite(sample) ? Math.Clamp(sample, -1f, 1f) : 0;

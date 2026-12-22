@@ -26,6 +26,7 @@ internal static class Program
             float[] l = new float[256], r = new float[256];
             float[] reference = [.2f, -.1f];
             monitor.Render(input, l, r, reference);
+            Assert(monitor.InputPeak == .4f && monitor.OutputPeak == .2f, "Input and output meters are independent");
             Assert(!monitor.Enabled && l[0] == .2f && l[1] == -.1f && l.Skip(2).All(x => x == 0) &&
                 l.SequenceEqual(r), "Muted at start, reference still audible");
             monitor.SetVolume(-6);
@@ -43,6 +44,27 @@ internal static class Program
             monitor.Mute();
             monitor.Render(input, l, r, default);
             Assert(l.All(x => x == 0) && r.SequenceEqual(l), "Immediate mute clears both channels");
+        }
+
+        {
+            var queue = new StereoQueue(44100);
+            float[] left = [.1f, .2f], right = [.3f, .4f], stereo = new float[6];
+            var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(stereo.AsSpan());
+            for (int i = 0; i < 6000; i++)
+            {
+                queue.Write(left, right);
+                Assert(queue.Read(bytes) == bytes.Length && stereo[0] == .1f && stereo[1] == .3f &&
+                    stereo[2] == .2f && stereo[3] == .4f && stereo[4] == 0 && stereo[5] == 0, "Stereo routing and underrun");
+            }
+            queue.Write(new float[4096], new float[4096]);
+            queue.Write(left, right);
+            bool recovered = false;
+            for (int i = 0; i < 180; i++)
+            {
+                queue.Read(bytes);
+                recovered |= stereo.Contains(.4f);
+            }
+            Assert(recovered, "Resume near the most recent audio after a stall");
         }
 
         if (args.Contains("--gateway"))

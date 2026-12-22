@@ -7,6 +7,8 @@ public sealed class AudioEngine : IDisposable
 {
     public string? GatewayStateFile { get; init; }
     public InstrumentMonitor? Monitor { get; private set; }
+    WindowsOutput? windowsOutput;
+    public string? OutputId => windowsOutput?.Id;
     AsioDevice? asio;
     WasapiRecorder? wasapi;
     Thread? worker;
@@ -36,7 +38,34 @@ public sealed class AudioEngine : IDisposable
         return result.ToArray();
     }
 
-    public AudioDiagnostics Open(AudioSettings settings)
+    public static DeviceInfo[] ListOutputs()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        using var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
+        return devices.Select(d => new DeviceInfo(d.ID, d.FriendlyName, "wasapi")).ToArray();
+    }
+
+    // Called from the UI thread. A failed switch leaves the previous device
+    // selected and the instrument muted.
+    public void SelectOutput(string? id)
+    {
+        if (OutputId == id) return;
+        if (Monitor == null) throw new InvalidOperationException("Connect an ASIO input first.");
+        Monitor.Mute();
+        StopTone();
+        WindowsOutput? next = null;
+        if (id != null)
+        {
+            next = new WindowsOutput(id, diagnostics!.SampleRate);
+            next.Stopped += message =>
+            {
+                if (!stopping && Volatile.Read(ref windowsOutput) == next) Error?.Invoke(message);
+            };
+        }
+        Interlocked.Exchange(ref windowsOutput, next)?.Dispose();
+    }
+
+    public AudioDiagnostics Open(AudioSettings settings, string? outputId = null)
     {
         Close();
         session++;
@@ -59,6 +88,7 @@ public sealed class AudioEngine : IDisposable
             if (selected.StartsWith("asio:", StringComparison.Ordinal)) OpenAsio(selected[5..], settings);
             else if (selected.StartsWith("wasapi:", StringComparison.Ordinal)) OpenWasapi(selected[7..], settings);
             else throw new ArgumentException("Choose an input from the desktop audio device list.");
+            if (asio != null && outputId != null) SelectOutput(outputId);
             int rate = diagnostics!.SampleRate;
             int window = Math.Max(settings.WindowSamples, rate > 96000 ? 8192 : rate > 48000 ? 4096 : 2048);
             diagnostics = diagnostics with { WindowMs = window * 1000d / rate };
@@ -95,7 +125,18 @@ public sealed class AudioEngine : IDisposable
                 int count = playback == null ? 0 : Math.Min(block.Frames, playback.Samples.Length - playback.Position);
                 ReadOnlySpan<float> reference = playback == null ? default : playback.Samples.AsSpan(playback.Position, count);
                 if (Monitor is { } monitor)
-                    monitor.Render(input, block.GetOutput(0), block.GetOutput(1), reference);
+                {
+                    var destination = Volatile.Read(ref windowsOutput);
+                    var left = block.GetOutput(0);
+                    var right = block.GetOutput(1);
+                    monitor.Render(input, left, right, reference);
+                    if (destination != null)
+                    {
+                        destination.Queue.Write(left, right);
+                        left.Clear();
+                        right.Clear();
+                    }
+                }
                 else if (block.OutputChannelCount > 0)
                     reference.CopyTo(block.GetOutput(0));
                 if (playback != null)
@@ -215,6 +256,14 @@ public sealed class AudioEngine : IDisposable
         fallbackTone = null;
     }
 
+    public void TestOutput()
+    {
+        if (Monitor == null) throw new InvalidOperationException("Connect an ASIO input first.");
+        var samples = ToneGenerator.Phrase(diagnostics!.SampleRate, 57);
+        for (int i = 0; i < samples.Length; i++) samples[i] *= .2f;
+        Volatile.Write(ref tone, new TonePlayback(samples));
+    }
+
     public int Play(params int[] notes)
     {
         int rate = diagnostics?.SampleRate ?? 44100;
@@ -235,6 +284,7 @@ public sealed class AudioEngine : IDisposable
         stopping = true;
         Exception? failure = null;
         try { asio?.Dispose(); } catch (Exception error) { failure = error; } finally { asio = null; }
+        try { Interlocked.Exchange(ref windowsOutput, null)?.Dispose(); } catch (Exception error) { failure ??= error; }
         try { Monitor?.Dispose(); } catch (Exception error) { failure ??= error; } finally { Monitor = null; }
         try { wasapi?.Dispose(); } catch (Exception error) { failure ??= error; } finally { wasapi = null; }
         ready.Set(); worker?.Join(); worker = null;
