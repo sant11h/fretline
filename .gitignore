@@ -6,3 +6,17 @@ artifacts/
 *.user
 *.suo
 reports/
+
+# Local audio and practice data
+*.nam
+*.wav
+*.state
+practice.json*
+gateway-presets.json*
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
